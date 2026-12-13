@@ -53,8 +53,12 @@ async function toFields(
   input: TeamMemberFormInput,
   current: StaffTeamMemberRecord | null,
 ): Promise<TeamMemberFields> {
-  const { image, imageAlt, ...rest } = input;
-  return { ...rest, image: await resolveImage(current?.image ?? null, { image, imageAlt }) };
+  const { image, ...rest } = input;
+  // The photo is of the person, so their name describes it for people who cannot see it.
+  return {
+    ...rest,
+    image: await resolveImage(current?.image ?? null, { image, imageAlt: input.name }),
+  };
 }
 
 /** Adds a team member at the end of the list. */
@@ -81,7 +85,7 @@ export async function createTeamMember(
 function changedFields(member: StaffTeamMemberRecord, fields: TeamMemberFields): string[] {
   const imageKey = (image: TeamMemberFields["image"]) =>
     image ? `${image.publicId}|${image.alt}` : "";
-  const keys = ["name", "position", "bio", "isPublished"] as const;
+  const keys = ["name", "position", "email", "bio", "isPublished"] as const;
   return [
     ...keys.filter((key) => member[key] !== fields[key]),
     ...(imageKey(member.image) === imageKey(fields.image) ? [] : ["image"]),

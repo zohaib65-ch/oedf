@@ -8,6 +8,7 @@ export interface TeamMemberRecord {
   id: string;
   name: string;
   position: string;
+  email: string;
   bio: string;
   image: StoredImage | null;
 }
@@ -22,6 +23,7 @@ interface TeamMemberRow {
   _id: { toString(): string };
   name: string;
   position: string;
+  email?: string;
   bio: string;
   image?: StoredImage | null;
   order: number;
@@ -40,6 +42,7 @@ function toStaffRecord(row: TeamMemberRow): StaffTeamMemberRecord {
     id: row._id.toString(),
     name: row.name,
     position: row.position,
+    email: row.email ?? "",
     bio: row.bio,
     image: toImage(row.image),
     order: row.order,
@@ -53,7 +56,7 @@ export async function listPublishedTeamMembers(): Promise<TeamMemberRecord[]> {
   await connectDb();
   const rows = await TeamMemberModel.find(
     { isPublished: true },
-    { name: 1, position: 1, bio: 1, image: 1 },
+    { name: 1, position: 1, email: 1, bio: 1, image: 1 },
   )
     .sort({ order: 1, _id: 1 })
     .lean();
@@ -61,6 +64,7 @@ export async function listPublishedTeamMembers(): Promise<TeamMemberRecord[]> {
     id: row._id.toString(),
     name: row.name,
     position: row.position,
+    email: row.email,
     bio: row.bio,
     image: toImage(row.image),
   }));
@@ -82,6 +86,7 @@ export async function findTeamMemberForStaff(id: string): Promise<StaffTeamMembe
 export interface TeamMemberFields {
   name: string;
   position: string;
+  email: string;
   bio: string;
   isPublished: boolean;
   image: StoredImage | null;

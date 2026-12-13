@@ -1,4 +1,4 @@
-import { UserRoundIcon, UsersRoundIcon } from "lucide-react";
+import { MailIcon, UserRoundIcon, UsersRoundIcon } from "lucide-react";
 import Image from "next/image";
 import { connection } from "next/server";
 
@@ -6,7 +6,7 @@ import { ClampedText } from "@/components/shared/clamped-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { getTeam } from "@/server/services/team.service";
 
-/** The published team as cards: photo (or a placeholder), name, position and a short bio. */
+/** The published team as cards: photo (or a placeholder), name, position, contact email and bio. */
 export async function TeamGrid() {
   await connection();
   const team = await getTeam();
@@ -34,10 +34,10 @@ export async function TeamGrid() {
               width={member.photo.width}
               height={member.photo.height}
               sizes="(min-width: 1280px) 18rem, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-              className="aspect-4/5 w-full object-cover object-top"
+              className="aspect-square w-full object-cover object-top"
             />
           ) : (
-            <div className="flex aspect-4/5 w-full items-center justify-center bg-navy text-gold">
+            <div className="flex aspect-square w-full items-center justify-center bg-navy text-gold">
               <UserRoundIcon className="size-16" aria-hidden="true" />
             </div>
           )}
@@ -50,6 +50,27 @@ export async function TeamGrid() {
                 lines={4}
                 className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground"
               />
+            ) : null}
+            {member.email ? (
+              <div className="mt-auto pt-5">
+                <a
+                  href={`mailto:${member.email}`}
+                  title={member.email}
+                  className="group flex items-center gap-3 border-t border-border pt-4 outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-gold transition-colors group-hover:bg-gold group-hover:text-navy">
+                    <MailIcon className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold tracking-widest text-gold-text uppercase">
+                      Email
+                    </span>
+                    <span className="block truncate text-sm font-medium text-foreground group-hover:text-gold-text">
+                      {member.email}
+                    </span>
+                  </span>
+                </a>
+              </div>
             ) : null}
           </div>
         </li>

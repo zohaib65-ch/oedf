@@ -206,7 +206,7 @@ Reference home page, in order, and the OEDF equivalent. Built in Phase 3, with t
 | 17     | Footer, five columns                                | Navy                | Logo, mission, quick links, departments, address and contact, SECP number                                                                                          |
 | 18, 19 | Entry pop-up, floating call and WhatsApp            | n/a                 | **Not built** until confirmed                                                                                                                                      |
 
-Inner pages: About, Team (banner, card grid of photo, name, position and bio), Governance (banner, alternating light sections; the warm Registration section shows the SECP incorporation certificate, SECP Section 42 licence and FBR taxpayer certificate as preview cards that open the PDFs in `public/certificates/`); Departments, Programs (banner, card grids); Careers (left-aligned banner with glass card, list, detail); News, Research (banner, card grid); Contact (banner, details card plus form card); Legal (banner, narrow text column).
+Inner pages: About, Team (banner, card grid of photo, name, position, contact email and bio), Governance (banner, alternating light sections; the warm Registration section shows the SECP incorporation certificate, SECP Section 42 licence and FBR taxpayer certificate as preview cards that open the PDFs in `public/certificates/`); Departments, Programs (banner, card grids); Careers (left-aligned banner with glass card, list, detail); News, Research (banner, card grid); Contact (banner, details card plus form card); Legal (banner, narrow text column).
 
 ## Shared components
 

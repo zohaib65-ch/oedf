@@ -9,6 +9,7 @@ export interface PublicTeamMember {
   id: string;
   name: string;
   position: string;
+  email: string;
   bio: string;
   photo: PublicImage | null;
 }

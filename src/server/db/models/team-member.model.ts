@@ -9,6 +9,7 @@ const teamMemberSchema = new Schema(
   {
     name: { type: String, required: true },
     position: { type: String, required: true },
+    email: { type: String, default: "" },
     bio: { type: String, default: "" },
     image: imageSchema,
     order: { type: Number, default: 0 },

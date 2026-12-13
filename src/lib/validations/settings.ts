@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { emailText, nameText } from "@/lib/validations/common";
+import { nameText, optionalEmail } from "@/lib/validations/common";
 
 const MAX_IMPACT_NUMBERS = 8;
 const MAX_VALUE = 1_000_000_000;
@@ -15,7 +15,6 @@ const optionalUrl = z
   .refine((value) => value === "" || /^https?:\/\//.test(value), "Start with http:// or https://")
   .refine((value) => value === "" || URL.canParse(value), "Enter a valid web address");
 
-const optionalEmail = z.union([z.literal(""), emailText]);
 const optionalText = (max: number) => z.string().trim().max(max, "This is too long");
 
 export const updateSettingsSchema = z.object({

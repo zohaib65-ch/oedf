@@ -28,6 +28,9 @@ export const emailText = z
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"));
 
+/** An email address, or empty when none is given. */
+export const optionalEmail = z.union([z.literal(""), emailText]);
+
 /** A phone number: digits with an optional leading plus, spaces and dashes. */
 export const phoneText = z
   .string()

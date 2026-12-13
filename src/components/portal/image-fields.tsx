@@ -10,13 +10,19 @@ interface ImageFieldsProps<T extends FieldValues> {
   control: Control<T>;
   /** The saved image, shown so staff see what visitors see. */
   currentImage: { url: string; width: number; height: number; alt: string } | null;
+  /** False when the record describes the photo itself (a person's name), so no field is shown. */
+  hasDescription?: boolean;
 }
 
 /**
  * A record's public photo: the upload and its description for people who cannot see it. The form
  * fields are `image` and `imageAlt`; removing the upload removes the photo when the form is saved.
  */
-export function ImageFields<T extends FieldValues>({ control, currentImage }: ImageFieldsProps<T>) {
+export function ImageFields<T extends FieldValues>({
+  control,
+  currentImage,
+  hasDescription = true,
+}: ImageFieldsProps<T>) {
   return (
     <div className="space-y-4">
       {currentImage ? (
@@ -36,14 +42,16 @@ export function ImageFields<T extends FieldValues>({ control, currentImage }: Im
         purpose="IMAGE"
         description="Optional. JPG, PNG or WebP, up to 5 MB. Shown on the public page."
       />
-      <TextField
-        control={control}
-        name={"imageAlt" as Path<T>}
-        label="Photo description"
-        placeholder="For example Students at a reading class"
-        description="What the photo shows, for people who cannot see it. Needed with a photo."
-        maxLength={200}
-      />
+      {hasDescription ? (
+        <TextField
+          control={control}
+          name={"imageAlt" as Path<T>}
+          label="Photo description"
+          placeholder="For example Students at a reading class"
+          description="What the photo shows, for people who cannot see it. Needed with a photo."
+          maxLength={200}
+        />
+      ) : null}
     </div>
   );
 }

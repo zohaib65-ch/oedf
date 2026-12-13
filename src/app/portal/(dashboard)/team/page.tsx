@@ -22,6 +22,7 @@ export default async function TeamPage() {
     id: member.id,
     name: member.name,
     position: member.position,
+    email: member.email,
     bio: member.bio,
     isPublished: member.isPublished,
     image: member.image
@@ -31,7 +32,6 @@ export default async function TeamPage() {
           originalName: "Current photo",
         }
       : undefined,
-    imageAlt: member.image?.alt ?? "",
     photo: toPublicImage(member.image, 480),
   }));
 

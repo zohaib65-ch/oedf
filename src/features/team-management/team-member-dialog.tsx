@@ -39,29 +39,29 @@ import {
 const KNOWN_FIELDS: ReadonlySet<string> = new Set([
   "name",
   "position",
+  "email",
   "bio",
   "isPublished",
   "image",
-  "imageAlt",
 ]);
 
 const EMPTY: TeamMemberFormValues = {
   name: "",
   position: "",
+  email: "",
   bio: "",
   isPublished: true,
-  imageAlt: "",
 };
 
 export interface TeamMemberItem {
   id: string;
   name: string;
   position: string;
+  email: string;
   bio: string;
   isPublished: boolean;
   /** The form's value for the saved photo, or nothing. */
   image?: TeamMemberFormValues["image"];
-  imageAlt: string;
   /** The saved photo as visitors see it. */
   photo: { url: string; width: number; height: number; alt: string } | null;
 }
@@ -75,10 +75,10 @@ export function TeamMemberDialog({ member }: { member?: TeamMemberItem }) {
     ? {
         name: member.name,
         position: member.position,
+        email: member.email,
         bio: member.bio,
         isPublished: member.isPublished,
         image: member.image,
-        imageAlt: member.imageAlt,
       }
     : EMPTY;
   const form = useForm<TeamMemberFormValues, unknown, TeamMemberFormInput>({
@@ -162,6 +162,16 @@ export function TeamMemberDialog({ member }: { member?: TeamMemberItem }) {
                   maxLength={MAX_TEAM_POSITION_LENGTH}
                 />
               </FieldGroup>
+              <TextField
+                control={form.control}
+                name="email"
+                type="email"
+                label="Contact email"
+                placeholder="name@example.com"
+                description="Optional. Shown on the public Team page so visitors can write to them."
+                autoComplete="off"
+                maxLength={254}
+              />
               <TextareaField
                 control={form.control}
                 name="bio"
@@ -171,7 +181,11 @@ export function TeamMemberDialog({ member }: { member?: TeamMemberItem }) {
                 rows={4}
                 maxLength={MAX_TEAM_BIO_LENGTH}
               />
-              <ImageFields control={form.control} currentImage={member?.photo ?? null} />
+              <ImageFields
+                control={form.control}
+                currentImage={member?.photo ?? null}
+                hasDescription={false}
+              />
               <CheckboxField control={form.control} name="isPublished">
                 Published (shown on the public Team page)
               </CheckboxField>
