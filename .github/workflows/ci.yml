@@ -16,6 +16,8 @@ env:
   BETTER_AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters
   CLOUDINARY_FOLDER: oedf-ci
   CLOUDINARY_URL: cloudinary://123456789012345:ci-only-secret@ci-cloud
+  SMTP_URL: smtp://ci-only:ci-only@localhost:2525
+  EMAIL_FROM: OEDF CI <ci@example.com>
 
 jobs:
   quality:
