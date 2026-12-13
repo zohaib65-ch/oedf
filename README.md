@@ -16,7 +16,7 @@ npm run db:seed
 npm run dev                     # http://localhost:3000
 ```
 
-`npm run check` runs lint, typecheck and Knip. All scripts are listed in the setup doc.
+`npm run check` generates the route types, then runs lint, typecheck and Knip. All scripts are listed in the setup doc.
 
 ## Documentation
 

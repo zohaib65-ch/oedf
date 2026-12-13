@@ -8,7 +8,7 @@ One Next.js 16 app (App Router, Cache Components on): website, staff portal (`/p
 
 ```bash
 npm run dev            # development server
-npm run check          # lint + typecheck + knip (must pass before a phase is done)
+npm run check          # typegen + lint + typecheck + knip (must pass before a phase is done)
 npm run build          # production build (must pass)
 npm run db:indexes     # sync MongoDB indexes
 npm run db:seed        # offices, settings, first Super Admin (asks once)

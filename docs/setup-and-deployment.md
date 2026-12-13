@@ -13,14 +13,15 @@ npm run db:seed:sample          # optional: labelled sample content so public pa
 npm run dev                     # http://localhost:3000
 ```
 
-| Script                                | What it does                                                   |
-| ------------------------------------- | -------------------------------------------------------------- |
-| `npm run dev` / `build` / `start`     | Next.js                                                        |
-| `npm run lint` / `typecheck` / `knip` | ESLint, `tsc --noEmit`, unused files, exports and dependencies |
-| `npm run format` / `format:check`     | Prettier write / check                                         |
-| `npm run db:indexes` / `db:seed`      | Sync indexes from the schemas / seed (both read `.env`)        |
-| `npm run db:seed:sample`              | Development sample content (never in production)               |
-| `npm run check`                       | `lint`, `typecheck` and `knip` in sequence                     |
+| Script                                | What it does                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run dev` / `build` / `start`     | Next.js                                                                                    |
+| `npm run typegen`                     | `next typegen`: the route types (`PageProps`, `RouteContext`) that lint and typecheck need |
+| `npm run lint` / `typecheck` / `knip` | ESLint, `tsc --noEmit`, unused files, exports and dependencies                             |
+| `npm run format` / `format:check`     | Prettier write / check                                                                     |
+| `npm run db:indexes` / `db:seed`      | Sync indexes from the schemas / seed (both read `.env`)                                    |
+| `npm run db:seed:sample`              | Development sample content (never in production)                                           |
+| `npm run check`                       | `typegen`, `lint`, `typecheck` and `knip` in sequence                                      |
 
 ## Environment variables
 
@@ -43,7 +44,7 @@ Derived, so not variables: the log level (debug in development, info in producti
 
 **Database: MongoDB Atlas, never a local MongoDB** (the client's decision). Locally `.env` points at the development database `oedf-dev`; production's `oedf` is set only on the host. `npm run dev` and the `db:*` scripts use `oedf-dev`. The seeds are safe to repeat; `db:seed:sample` adds content labelled as sample.
 
-A phase is done when `npm run check` (lint, typecheck, Knip) and `npm run build` pass. The project has no automated tests; changes are checked by hand in the browser, and each deploy by the go-live smoke test below. **CI** (`.github/workflows/ci.yml`) runs `npm ci`, the format check, lint, typecheck, Knip, the build and `npm audit --audit-level=high`.
+A phase is done when `npm run check` (lint, typecheck, Knip) and `npm run build` pass. The project has no automated tests; changes are checked by hand in the browser, and each deploy by the go-live smoke test below. **CI** (`.github/workflows/ci.yml`) runs `npm ci`, the format check, `typegen` (route types are generated, not committed), lint, typecheck, Knip, the build and `npm audit --audit-level=high`.
 
 ## Uploads, email and the cleanup job
 

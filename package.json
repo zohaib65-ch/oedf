@@ -13,13 +13,14 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
     "knip": "knip",
     "db:indexes": "tsx --env-file-if-exists=.env --conditions=react-server scripts/sync-indexes.ts",
     "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed.ts",
     "db:reset-for-launch": "tsx --env-file-if-exists=.env scripts/reset-for-launch.ts",
     "db:seed:sample": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed-sample.ts",
-    "check": "npm run lint && npm run typecheck && npm run knip",
+    "check": "npm run typegen && npm run lint && npm run typecheck && npm run knip",
     "prepare": "husky"
   },
   "lint-staged": {

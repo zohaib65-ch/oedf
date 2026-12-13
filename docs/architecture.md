@@ -79,7 +79,7 @@ sequenceDiagram
 ## Folder structure
 
 ```text
-.github/workflows/ci.yml      format, lint, typecheck, knip, build, audit
+.github/workflows/ci.yml      format, typegen, lint, typecheck, knip, build, audit
 .husky/pre-commit             lint-staged
 docs/                         five documents, plus reference/ (client files, kept until design sign-off)
 public/brand/                 OEDF logos only
