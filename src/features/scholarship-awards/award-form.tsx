@@ -19,7 +19,7 @@ import {
   awardFormSchema,
   type AwardFormInput,
   type AwardFormValues,
-} from "@/lib/validations/application-review";
+} from "@/lib/validations/scholarship-award";
 import type { AwardDetail } from "@/server/repositories/scholarship-award.repository";
 
 const KNOWN_FIELDS: ReadonlySet<string> = new Set([

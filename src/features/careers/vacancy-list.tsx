@@ -1,9 +1,17 @@
-import { BriefcaseIcon, CalendarClockIcon, MapPinIcon } from "lucide-react";
+import {
+  BriefcaseIcon,
+  CalendarClockIcon,
+  MapPinIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "lucide-react";
+import Link from "next/link";
 import { connection } from "next/server";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterChips } from "@/components/shared/filter-chips";
 import { LinkCard } from "@/components/shared/link-card";
+import { Separator } from "@/components/ui/separator";
 import { EMPLOYMENT_TYPES } from "@/lib/constants/enums";
 import { EMPLOYMENT_TYPE_LABELS } from "@/lib/constants/labels";
 import { formatDate } from "@/lib/format";
@@ -22,17 +30,35 @@ export async function VacancyList({ searchParams }: { searchParams: Promise<Sear
     getOpenVacancyCities(),
     getDepartments(),
   ]);
+  const hasFilters = Boolean(filters.department ?? filters.type ?? filters.city);
   const hrefWith = (changes: Partial<typeof filters>) =>
     buildHref("/careers", { ...filters, ...changes });
 
   return (
     <div className="space-y-10">
-      <div className="space-y-4">
+      <div className="space-y-5 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between gap-4">
+          <p className="flex items-center gap-2 font-semibold text-navy">
+            <SlidersHorizontalIcon className="size-4 text-gold-text" aria-hidden="true" />
+            Filter vacancies
+          </p>
+          {hasFilters ? (
+            <Link
+              href="/careers"
+              scroll={false}
+              className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-navy"
+            >
+              <XIcon className="size-3.5" aria-hidden="true" />
+              Clear filters
+            </Link>
+          ) : null}
+        </div>
+        <Separator />
         <FilterChips
           label="Department"
           options={[
             {
-              label: "All",
+              label: "All departments",
               href: hrefWith({ department: undefined }),
               isActive: !filters.department,
             },
@@ -46,7 +72,7 @@ export async function VacancyList({ searchParams }: { searchParams: Promise<Sear
         <FilterChips
           label="Type"
           options={[
-            { label: "All", href: hrefWith({ type: undefined }), isActive: !filters.type },
+            { label: "All types", href: hrefWith({ type: undefined }), isActive: !filters.type },
             ...EMPLOYMENT_TYPES.map((type) => ({
               label: EMPLOYMENT_TYPE_LABELS[type],
               href: hrefWith({ type }),
@@ -58,7 +84,7 @@ export async function VacancyList({ searchParams }: { searchParams: Promise<Sear
           <FilterChips
             label="City"
             options={[
-              { label: "All", href: hrefWith({ city: undefined }), isActive: !filters.city },
+              { label: "All cities", href: hrefWith({ city: undefined }), isActive: !filters.city },
               ...cities.map((city) => ({
                 label: city,
                 href: hrefWith({ city }),
@@ -76,7 +102,7 @@ export async function VacancyList({ searchParams }: { searchParams: Promise<Sear
               <LinkCard
                 key={vacancy.id}
                 href={`/careers/${vacancy.slug}`}
-                eyebrow={vacancy.departmentName}
+                eyebrow={vacancy.employerName || vacancy.departmentName}
                 title={vacancy.title}
                 meta={
                   <ul className="space-y-2">

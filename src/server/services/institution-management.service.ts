@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClientSession } from "mongoose";
 import { revalidateTag } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/constants/cache-tags";
@@ -19,6 +20,7 @@ import {
   addAgreement as addAgreementRecord,
   addReview as addReviewRecord,
   createInstitution as createInstitutionRecord,
+  createSubmittedInstitution as createSubmittedInstitutionRecord,
   deleteInstitution as deleteInstitutionRecord,
   findInstitutionForStaff,
   listInstitutionsForStaff,
@@ -122,6 +124,46 @@ export async function createInstitution(
     expirePublicPages();
   }
   return getInstitutionForStaff(id);
+}
+
+/** What an approved branch or affiliation application gives its institution. */
+export interface SubmittedInstitution {
+  name: string;
+  type: InstitutionFields["type"];
+  city: string;
+  address: string;
+  submissionId: string;
+}
+
+/**
+ * Creates the institution of an approved application, Proposed and not public, together with
+ * `alongside` (linking the submission) in one transaction. Audit-logged. Only the Director can.
+ */
+export async function createSubmittedInstitution(
+  staff: StaffContext,
+  institution: SubmittedInstitution,
+  alongside: (institutionId: string, session: ClientSession) => Promise<void>,
+): Promise<string> {
+  if (!hasPermission(staff, "institutions:publish")) {
+    throw forbidden("Only the Director can create an institution from an application.");
+  }
+  const slug = await uniqueSlug("institution", institution.name);
+  const id = await withTransaction(async (session) => {
+    const created = await createSubmittedInstitutionRecord(
+      slug,
+      { ...institution, description: "", status: "PROPOSED", isPublic: false },
+      session,
+    );
+    await alongside(created, session);
+    return created;
+  });
+  await recordAudit(staff, {
+    action: "institution.created",
+    entityType: ENTITY_TYPE,
+    entityId: id,
+    metadata: { name: institution.name, source: "submission" },
+  });
+  return id;
 }
 
 function changedFields(institution: StaffInstitutionDetail, fields: InstitutionFields): string[] {

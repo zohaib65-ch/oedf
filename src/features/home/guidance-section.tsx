@@ -5,6 +5,7 @@ import { CtaButton } from "@/components/shared/cta-button";
 import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { APPLICANT_GUIDANCE } from "@/content/home";
+import { APPLY_PATH } from "@/lib/constants/site";
 
 /** What an applicant should prepare, on a dark band. */
 export function GuidanceSection() {
@@ -19,7 +20,7 @@ export function GuidanceSection() {
             description={APPLICANT_GUIDANCE.description}
           />
           <div className="mt-8 flex flex-wrap gap-4">
-            <CtaButton href="/admissions/apply" size="lg">
+            <CtaButton href={APPLY_PATH} size="lg">
               Start application
             </CtaButton>
             <CtaButton href="/contact" variant="light" size="lg">

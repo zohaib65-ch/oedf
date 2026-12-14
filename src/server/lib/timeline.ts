@@ -9,6 +9,8 @@ export interface TimelineEntry<TStatus extends string> {
   from?: TStatus | undefined;
   to?: TStatus | undefined;
   text: string;
+  /** For a note that records something particular (a review, for example): its kind. */
+  noteKind?: string | undefined;
 }
 
 interface StatusHistoryRow {
@@ -23,6 +25,7 @@ interface NoteRow {
   authorName: string;
   body: string;
   createdAt: Date;
+  kind?: string | null | undefined;
 }
 
 /**
@@ -47,6 +50,7 @@ export function buildTimeline<TStatus extends string>(
       at: note.createdAt.toISOString(),
       actorName: note.authorName,
       text: note.body,
+      noteKind: note.kind ?? undefined,
     })),
   ];
   return entries.sort((a, b) => b.at.localeCompare(a.at));

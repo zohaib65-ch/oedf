@@ -9,8 +9,8 @@ import { getDepartments } from "@/server/services/department.service";
 
 export const metadata: Metadata = { title: "New vacancy" };
 
-// Most vacancies belong to Human Resources & Teacher Management, so it is the starting choice.
-const DEFAULT_OFFICE_CODE = "HR_TEACHER_MANAGEMENT";
+// Most vacancies belong to Enterprise, Business & Job Creation, so it is the starting choice.
+const DEFAULT_OFFICE_CODE = "ENTERPRISE_JOB_CREATION";
 
 export default async function NewVacancyPage() {
   const access = await checkPagePermission("vacancies:write");

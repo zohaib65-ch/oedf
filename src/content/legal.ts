@@ -45,7 +45,7 @@ export const TERMS: LegalDocument = {
     },
     {
       heading: "Applications",
-      body: "Submitting an application does not guarantee admission or a scholarship. Decisions follow the foundation's published criteria.",
+      body: "Submitting a form does not guarantee admission, a scholarship, a job or any other support. Decisions follow the foundation's published criteria.",
     },
     {
       heading: "Content",

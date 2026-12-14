@@ -28,7 +28,7 @@ export const PATCH = withApiHandler(
   },
 );
 
-// Only a program nobody applied to can be deleted; one with applications is archived instead.
+// Staff may delete drafts; a published or archived program needs a Director (checked in the service).
 export const DELETE = withApiHandler(
   async (request, { params }: RouteContext<"/api/v1/programs/[id]">) => {
     const staff = await requireApiPermission(request, "programs:write");

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { MAX_FORM_UPLOAD_MB } from "@/lib/constants/uploads";
 import { nameText, optionalEmail } from "@/lib/validations/common";
 
 const MAX_IMPACT_NUMBERS = 8;
@@ -16,6 +17,13 @@ const optionalUrl = z
   .refine((value) => value === "" || URL.canParse(value), "Enter a valid web address");
 
 const optionalText = (max: number) => z.string().trim().max(max, "This is too long");
+
+/** A form-file size limit in whole megabytes. */
+const uploadMegabytes = z.coerce
+  .number("Enter a number of megabytes")
+  .int("Use a whole number")
+  .min(1, "Allow at least 1 MB")
+  .max(MAX_FORM_UPLOAD_MB, `Allow at most ${String(MAX_FORM_UPLOAD_MB)} MB`);
 
 export const updateSettingsSchema = z.object({
   contact: z.object({
@@ -51,8 +59,8 @@ export const updateSettingsSchema = z.object({
         "Enter a valid link",
       ),
   }),
-  admissionsOpen: z.boolean(),
-  scholarshipsOpen: z.boolean(),
+  maxUploadMb: uploadMegabytes,
+  maxResearchUploadMb: uploadMegabytes,
 });
 
 export const departmentFieldsSchema = z.object({

@@ -6,18 +6,23 @@ type DepartmentCode = (typeof DEPARTMENT_CODES)[number];
 /** Every action a staff member can be allowed to do. One list, used by the UI and the server. */
 const PERMISSIONS = [
   "dashboard:read",
-  "applications:read",
-  "applications:review",
-  "applications:decide",
-  "applications:export",
+  "submissions:read",
+  "submissions:review",
+  "submissions:decide",
+  "submissions:export",
   "awards:read",
   "awards:manage",
+  "lists:manage",
   "vacancies:read",
   "vacancies:write",
   "vacancies:publish",
   "job-applications:read",
   "job-applications:review",
   "job-applications:export",
+  "placements:read",
+  "placements:manage",
+  "placements:export",
+  "placements:recommend",
   "institutions:read",
   "institutions:write",
   "institutions:publish",
@@ -47,13 +52,15 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const STAFF_PERMISSIONS = [
   "dashboard:read",
-  "applications:read",
-  "applications:review",
+  "submissions:read",
+  "submissions:review",
   "awards:read",
   "vacancies:read",
   "vacancies:write",
   "job-applications:read",
   "job-applications:review",
+  "placements:read",
+  "placements:manage",
   "institutions:read",
   "institutions:write",
   "programs:read",
@@ -68,10 +75,13 @@ const STAFF_PERMISSIONS = [
 
 const DIRECTOR_PERMISSIONS = [
   ...STAFF_PERMISSIONS,
-  "applications:decide",
-  "applications:export",
+  "submissions:decide",
+  "submissions:export",
   "job-applications:export",
+  "placements:export",
+  "placements:recommend",
   "awards:manage",
+  "lists:manage",
   "vacancies:publish",
   "institutions:publish",
   "programs:publish",
@@ -83,13 +93,16 @@ const DIRECTOR_PERMISSIONS = [
 
 const CEO_OFFICE_PERMISSIONS = [
   "dashboard:read",
-  "applications:read",
-  "applications:decide",
-  "applications:export",
+  "submissions:read",
+  "submissions:review",
+  "submissions:decide",
+  "submissions:export",
   "awards:read",
   "vacancies:read",
   "job-applications:read",
   "job-applications:export",
+  "placements:read",
+  "placements:export",
   "institutions:read",
   "programs:read",
   "publications:read",
@@ -114,22 +127,24 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 /**
  * Modules one office owns. A Director or Staff member holds these permissions only inside their own
  * office; Super Admin and the CEO Office are not tied to an office. Permissions not listed here
- * (directives, dashboard, messages) are open to every office, and the service narrows what they see.
+ * (submissions, directives, dashboard, messages, lists) are open to every office, and the service
+ * narrows what they see: every office has its own submissions (`submission-access.ts`) and lists
+ * (`LIST_DEFINITIONS`).
  */
 const OWNING_OFFICE: Partial<Record<string, DepartmentCode>> = {
-  applications: "ADMISSIONS_SCHOLARSHIPS",
-  awards: "ADMISSIONS_SCHOLARSHIPS",
-  vacancies: "HR_TEACHER_MANAGEMENT",
-  "job-applications": "HR_TEACHER_MANAGEMENT",
-  institutions: "INSTITUTIONAL_DEVELOPMENT",
-  programs: "INSTITUTIONAL_DEVELOPMENT",
-  publications: "RESEARCH_POLICY",
+  awards: "WORKFORCE_SCHOLARSHIP_ADMISSION",
+  vacancies: "ENTERPRISE_JOB_CREATION",
+  "job-applications": "ENTERPRISE_JOB_CREATION",
+  placements: "ENTERPRISE_JOB_CREATION",
+  institutions: "VOCATIONAL_TECHNICAL_TRAINING",
+  programs: "VOCATIONAL_TECHNICAL_TRAINING",
+  publications: "MENTAL_HEALTH_RESEARCH_COUNSELLING",
 };
 
 const OFFICE_FREE_ROLES: ReadonlySet<Role> = new Set(["SUPER_ADMIN", "CEO_OFFICE"]);
 
-/** Only the Research & Policy Institute issues directives. */
-const DIRECTIVE_OFFICE: DepartmentCode = "RESEARCH_POLICY";
+/** Only the research department (Department 04) issues directives. */
+export const DIRECTIVE_OFFICE: DepartmentCode = "MENTAL_HEALTH_RESEARCH_COUNSELLING";
 
 export interface PermissionSubject {
   role: Role;

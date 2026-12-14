@@ -23,7 +23,7 @@ export async function LatestResearchSection() {
         <SectionHeading
           eyebrow="Research"
           title="Latest research and policy work"
-          description="Reports, studies and briefs from the Research and Policy Institute."
+          description="Reports, studies and briefs from the Mental Health, Research & Career Counselling department."
         />
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {publications.map((publication) => (

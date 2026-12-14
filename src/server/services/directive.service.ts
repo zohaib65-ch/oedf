@@ -13,7 +13,7 @@ import {
   CLARIFICATION_REASON_LABELS,
   DIRECTIVE_PRIORITY_LABELS,
 } from "@/lib/constants/labels";
-import { hasPermission, type Permission } from "@/lib/constants/permissions";
+import { DIRECTIVE_OFFICE, hasPermission, type Permission } from "@/lib/constants/permissions";
 import { formatDay } from "@/lib/format";
 import { parseSort } from "@/lib/validations/common";
 import type {
@@ -76,9 +76,9 @@ function assertPermission(staff: StaffContext, permission: Permission, message: 
   }
 }
 
-/** The CEO Office, Super Admin and the issuing Research & Policy Institute see every directive. */
+/** The CEO Office, Super Admin and the issuing research department see every directive. */
 function seesEveryDirective(staff: StaffContext): boolean {
-  return OVERSEEING_ROLES.has(staff.role) || staff.departmentCode === "RESEARCH_POLICY";
+  return OVERSEEING_ROLES.has(staff.role) || staff.departmentCode === DIRECTIVE_OFFICE;
 }
 
 export interface AssignmentView extends AssignmentDetail {
@@ -304,7 +304,7 @@ export async function issueDirective(
   assertPermission(
     staff,
     "directives:issue",
-    "Only the Research & Policy Institute can issue directives.",
+    "Only Mental Health, Research & Career Counselling can issue directives.",
   );
   const today = toPakistanDay(new Date());
   if (input.dueDate < today) {

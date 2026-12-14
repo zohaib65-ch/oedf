@@ -1,15 +1,13 @@
 "use client";
 
-import { FileCheck2Icon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
 
 import { fieldErrorMessage } from "@/components/forms/field-error-message";
 import { describedBy, fieldId } from "@/components/forms/field-ids";
-import { Button } from "@/components/ui/button";
+import { FileDropzone } from "@/components/forms/file-dropzone";
+import { UploadedFileRow } from "@/components/forms/uploaded-file-row";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { ApiError } from "@/lib/api/client";
 import { checkFile, uploadFile } from "@/lib/api/upload-file";
 import { UPLOAD_RULES, type UploadPurpose } from "@/lib/constants/uploads";
@@ -46,7 +44,6 @@ export function UploadField<T extends FieldValues>({
         const uploaded = field.value as UploadedFile | null | undefined;
         const errorMessage =
           uploadError ?? (fieldState.invalid ? fieldErrorMessage(fieldState.error) : undefined);
-        const isUploading = progress !== undefined;
 
         const handleChange = async (file: File | undefined) => {
           if (!file) {
@@ -74,52 +71,37 @@ export function UploadField<T extends FieldValues>({
           <Field data-invalid={Boolean(errorMessage)}>
             <FieldLabel htmlFor={fieldId(name)}>{label}</FieldLabel>
             {uploaded ? (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-input bg-white px-3 py-2.5">
-                <span className="flex min-w-0 items-center gap-2 text-sm">
-                  <FileCheck2Icon className="size-4 shrink-0 text-gold-text" aria-hidden="true" />
-                  <span className="truncate">{uploaded.originalName}</span>
-                  <span className="sr-only">uploaded</span>
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
+              <>
+                <UploadedFileRow
+                  name={uploaded.originalName}
+                  onRemove={() => {
                     // `null`, not `undefined`: react-hook-form reads `undefined` as "use the
                     // default", which would bring a saved file straight back.
                     field.onChange(null);
                   }}
-                >
-                  <Trash2Icon aria-hidden="true" />
-                  Remove<span className="sr-only"> {label}</span>
-                </Button>
-              </div>
+                />
+                <FieldDescription id={`${fieldId(name)}-description`}>{hint}</FieldDescription>
+              </>
             ) : (
-              <Input
+              <FileDropzone
                 id={fieldId(name)}
                 name={field.name}
                 ref={field.ref}
-                type="file"
                 accept={UPLOAD_RULES[purpose].formats.map((format) => `.${format}`).join(",")}
-                disabled={isUploading}
+                label={label}
+                summary={hint}
+                summaryId={`${fieldId(name)}-description`}
+                progress={progress}
                 aria-invalid={Boolean(errorMessage)}
                 aria-describedby={describedBy(name, {
                   hasDescription: true,
                   hasError: Boolean(errorMessage),
                 })}
-                onChange={(event) => {
-                  void handleChange(event.target.files?.[0]);
+                onFile={(file) => {
+                  void handleChange(file);
                 }}
-                className="h-auto cursor-pointer py-2"
               />
             )}
-            {isUploading ? (
-              <div className="flex items-center gap-3" role="status" aria-live="polite">
-                <Progress value={progress} aria-label={`Uploading ${label}`} />
-                <span className="text-sm tabular-nums">{progress}%</span>
-              </div>
-            ) : null}
-            <FieldDescription id={`${fieldId(name)}-description`}>{hint}</FieldDescription>
             {errorMessage ? (
               <FieldError id={`${fieldId(name)}-error`}>{errorMessage}</FieldError>
             ) : null}

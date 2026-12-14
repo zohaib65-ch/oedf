@@ -19,6 +19,8 @@
     "db:indexes": "tsx --env-file-if-exists=.env --conditions=react-server scripts/sync-indexes.ts",
     "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed.ts",
     "db:reset-for-launch": "tsx --env-file-if-exists=.env scripts/reset-for-launch.ts",
+    "db:rename-departments": "tsx --env-file-if-exists=.env scripts/migrations/rename-departments.ts",
+    "db:rename-submission-statuses": "tsx --env-file-if-exists=.env scripts/migrations/rename-submission-statuses.ts",
     "db:seed:sample": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed-sample.ts",
     "check": "npm run typegen && npm run lint && npm run typecheck && npm run knip",
     "prepare": "husky"

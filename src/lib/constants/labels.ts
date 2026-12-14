@@ -1,7 +1,5 @@
 import type {
   AGREEMENT_STATUSES,
-  APPLICATION_STATUSES,
-  APPLICATION_TYPES,
   ASSIGNMENT_STATUSES,
   AWARD_PERIODS,
   AWARD_STATUSES,
@@ -9,18 +7,22 @@ import type {
   CLARIFICATION_REASONS,
   CONTENT_STATUSES,
   DIRECTIVE_PRIORITIES,
-  DOCUMENT_KINDS,
   EMPLOYMENT_TYPES,
-  GENDERS,
   INSTITUTION_STATUSES,
   INSTITUTION_TYPES,
   JOB_APPLICATION_STATUSES,
+  LIST_KEYS,
+  MEETING_TYPES,
   MESSAGE_STATUSES,
   MESSAGE_SUBJECTS,
   NEWS_TYPES,
+  PLACEMENT_NOTE_KINDS,
+  PLACEMENT_STATUSES,
   PROGRAM_CATEGORIES,
   PUBLICATION_TYPES,
   ROLES,
+  SUBMISSION_NOTE_KINDS,
+  SUBMISSION_STATUSES,
   VACANCY_STATUSES,
 } from "@/lib/constants/enums";
 
@@ -89,39 +91,63 @@ export const MESSAGE_STATUS_LABELS = {
   ARCHIVED: "Archived",
 } satisfies Record<(typeof MESSAGE_STATUSES)[number], string>;
 
-export const DOCUMENT_KIND_LABELS = {
-  PHOTO: "Photograph",
-  IDENTITY: "CNIC or B-Form copy",
-  RESULT_CARD: "Latest result card",
-  INCOME_PROOF: "Proof of income",
-  OTHER: "Other document",
-} satisfies Record<(typeof DOCUMENT_KINDS)[number], string>;
-
-export const GENDER_LABELS = {
-  MALE: "Male",
-  FEMALE: "Female",
-  OTHER: "Other",
-} satisfies Record<(typeof GENDERS)[number], string>;
-
 /** The roles as `{ value, label }` pairs, for selects and filters. */
 export const ROLE_OPTIONS = toOptions(ROLE_LABELS);
 
-/** Status names for staff. The public status page uses its own gentler wording. */
-export const APPLICATION_STATUS_LABELS = {
+/** Status names, the client's own, for staff and the public status page alike. */
+export const SUBMISSION_STATUS_LABELS = {
   SUBMITTED: "Submitted",
-  UNDER_REVIEW: "Under review",
-  INCOMPLETE: "Incomplete",
+  UNDER_REVIEW: "Under Review",
+  DOCUMENTS_REQUIRED: "Documents Required",
   VERIFIED: "Verified",
-  RECOMMENDED: "Recommended",
   APPROVED: "Approved",
   REJECTED: "Rejected",
-  WITHDRAWN: "Withdrawn",
-} satisfies Record<(typeof APPLICATION_STATUSES)[number], string>;
+  WAITLISTED: "Waitlisted",
+  COMPLETED: "Completed",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+} satisfies Record<(typeof SUBMISSION_STATUSES)[number], string>;
 
-export const APPLICATION_TYPE_LABELS = {
-  ADMISSION: "Admission",
-  SCHOLARSHIP: "Scholarship",
-} satisfies Record<(typeof APPLICATION_TYPES)[number], string>;
+/** The client's own words for the two meeting types. */
+export const MEETING_TYPE_LABELS = {
+  IN_PERSON: "In-Person Meeting",
+  ONLINE: "Online Meeting",
+} satisfies Record<(typeof MEETING_TYPES)[number], string>;
+
+export const SUBMISSION_NOTE_KIND_LABELS = {
+  NOTE: "Internal note",
+  ACADEMIC_REVIEW: "Academic review",
+  EDITORIAL_REVIEW: "Editorial review",
+  APPOINTMENT_RECOMMENDATION: "Appointment recommendation",
+  PLACEMENT_RECOMMENDATION: "Placement recommendation",
+  INITIATIVE_RECOMMENDATION: "Initiative recommendation",
+  PROPOSAL_RECOMMENDATION: "Proposal recommendation",
+} satisfies Record<(typeof SUBMISSION_NOTE_KINDS)[number], string>;
+
+export const LIST_LABELS = {
+  COURSE_CATEGORIES: "Course categories",
+  COURSES: "Course catalogue",
+  SCHOLARSHIP_CATEGORIES: "Scholarship categories",
+  JOB_CATEGORIES: "Job categories",
+  BUSINESS_CATEGORIES: "Business categories",
+  INTERNSHIP_CATEGORIES: "Internship categories",
+} satisfies Record<(typeof LIST_KEYS)[number], string>;
+
+export const PLACEMENT_STATUS_LABELS = {
+  CANDIDATE_REGISTERED: "Candidate Registered",
+  SHORTLISTED: "Shortlisted",
+  REFERRED_TO_EMPLOYER: "Referred to Employer",
+  INTERVIEW_SCHEDULED: "Interview Scheduled",
+  SELECTED: "Selected",
+  NOT_SELECTED: "Not Selected",
+  PLACEMENT_COMPLETED: "Placement Completed",
+} satisfies Record<(typeof PLACEMENT_STATUSES)[number], string>;
+
+export const PLACEMENT_NOTE_KIND_LABELS = {
+  NOTE: "Internal note",
+  EMPLOYER_FEEDBACK: "Employer feedback",
+  RECOMMENDATION: "Placement recommendation",
+} satisfies Record<(typeof PLACEMENT_NOTE_KINDS)[number], string>;
 
 export const AWARD_STATUS_LABELS = {
   ACTIVE: "Active",

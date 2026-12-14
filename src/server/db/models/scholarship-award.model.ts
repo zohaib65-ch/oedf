@@ -8,13 +8,14 @@ import { noteSchema } from "@/server/db/models/shared.schema";
 // Awards are records only. The system never processes payments.
 const scholarshipAwardSchema = new Schema(
   {
-    applicationId: {
+    // The accepted scholarship submission the award is for.
+    submissionId: {
       type: Schema.Types.ObjectId,
-      ref: "Application",
+      ref: "Submission",
       required: true,
       unique: true,
     },
-    // Saved with the award so lists need no lookup of the application.
+    // Saved with the award so lists need no lookup of the submission.
     referenceNumber: { type: String, required: true },
     studentName: { type: String, required: true },
     amountPkr: { type: Number, required: true, min: 0, validate: Number.isInteger },

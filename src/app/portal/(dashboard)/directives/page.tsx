@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { DirectivesFilter } from "@/features/directive-management/directives-filter";
 import { DirectivesTable } from "@/features/directive-management/directives-table";
@@ -27,13 +27,12 @@ export default async function DirectivesPage({ searchParams }: PageProps<"/porta
   const query = listDirectivesQuerySchema.parse(await searchParams);
   const { items, total } = await getDirectives(access.staff, query);
   const params = { q: query.q, status: query.status, priority: query.priority, show: query.show };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
       <PageHeader
         title="Directives"
-        description="Instructions from the Research & Policy Institute. Each office acknowledges, names an owner and reports progress on its part."
+        description="Instructions from Mental Health, Research & Career Counselling. Each office acknowledges, names an owner and reports progress on its part."
         actions={
           hasPermission(access.staff, "directives:issue") ? (
             <Button asChild>
@@ -61,11 +60,11 @@ export default async function DirectivesPage({ searchParams }: PageProps<"/porta
           sorting={{ basePath: BASE_PATH, sort: query.sort, params }}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

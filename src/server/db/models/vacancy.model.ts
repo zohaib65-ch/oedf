@@ -16,6 +16,10 @@ const vacancySchema = new Schema(
     deadline: { type: Date, required: true },
     status: { type: String, enum: VACANCY_STATUSES, default: "DRAFT" },
     publishedAt: { type: Date },
+    // A vacancy published from an employer's verified registration (Department 02): the employer
+    // named on it, and the submission it came from (one vacancy per submission).
+    employerName: { type: String, default: "" },
+    submissionId: { type: Schema.Types.ObjectId, ref: "Submission" },
   },
   { timestamps: true },
 );
@@ -23,5 +27,6 @@ const vacancySchema = new Schema(
 vacancySchema.index({ status: 1, deadline: 1 });
 vacancySchema.index({ departmentId: 1, status: 1 });
 vacancySchema.index({ createdAt: -1 });
+vacancySchema.index({ submissionId: 1 }, { unique: true, sparse: true });
 
 export const VacancyModel = defineModel("Vacancy", vacancySchema);

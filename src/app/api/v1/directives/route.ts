@@ -5,7 +5,7 @@ import { readJson } from "@/server/http/request";
 import { ok } from "@/server/http/responses";
 import { getDirectives, issueDirective } from "@/server/services/directive.service";
 
-// The CEO Office, Super Admin and Research & Policy see every directive; other offices see theirs.
+// The CEO Office, Super Admin and the research department see every directive; other offices see theirs.
 export const GET = withApiHandler(async (request) => {
   const staff = await requireApiPermission(request, "directives:read");
   const query = listDirectivesQuerySchema.parse(
@@ -18,7 +18,7 @@ export const GET = withApiHandler(async (request) => {
   });
 });
 
-// Only the Research & Policy Institute issues directives. The target offices' Directors are emailed.
+// Only the research department (Department 04) issues directives. The target offices' Directors are emailed.
 export const POST = withApiHandler(async (request) => {
   const staff = await requireApiPermission(request, "directives:issue");
   const input = await readJson(request, issueDirectiveSchema);

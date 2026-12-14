@@ -1,9 +1,8 @@
 import "server-only";
-import mongoose, { type PipelineStage } from "mongoose";
+import mongoose from "mongoose";
 
 import type { CONTENT_STATUSES, PROGRAM_CATEGORIES } from "@/lib/constants/enums";
 import { connectDb } from "@/server/db/connection";
-import { ApplicationModel } from "@/server/db/models/application.model";
 import { InstitutionModel } from "@/server/db/models/institution.model";
 import { ProgramModel } from "@/server/db/models/program.model";
 import { escapeRegExp } from "@/server/lib/escape-regexp";
@@ -20,7 +19,6 @@ export interface StaffProgramListItem {
   status: ProgramStatus;
   acceptsApplications: boolean;
   institutionCount: number;
-  applicationCount: number;
   updatedAt: string;
 }
 
@@ -44,7 +42,7 @@ interface ProgramRow {
   updatedAt: Date;
 }
 
-function toListItem(row: ProgramRow, applicationCount: number): StaffProgramListItem {
+function toListItem(row: ProgramRow): StaffProgramListItem {
   return {
     id: row._id.toString(),
     slug: row.slug,
@@ -53,7 +51,6 @@ function toListItem(row: ProgramRow, applicationCount: number): StaffProgramList
     status: row.status,
     acceptsApplications: row.acceptsApplications,
     institutionCount: row.institutionIds.length,
-    applicationCount,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -73,45 +70,30 @@ function toMatch(options: StaffProgramListOptions): Record<string, unknown> {
   return match;
 }
 
-/** Every program, drafts and archived ones included, with how many applications chose each. */
+/** Every program, drafts and archived ones included. */
 export async function listProgramsForStaff(
   options: StaffProgramListOptions,
 ): Promise<{ items: StaffProgramListItem[]; total: number }> {
   await connectDb();
   const match = toMatch(options);
   const direction = options.sort.direction === "asc" ? 1 : -1;
-  const pipeline: PipelineStage[] = [
-    { $match: match },
-    { $sort: { [options.sort.field]: direction, _id: -1 } },
-    { $skip: (options.page - 1) * options.pageSize },
-    { $limit: options.pageSize },
-    {
-      $lookup: {
-        from: ApplicationModel.collection.name,
-        localField: "_id",
-        foreignField: "programId",
-        as: "applications",
-        pipeline: [{ $project: { _id: 1 } }],
-      },
-    },
-    {
-      $project: {
-        slug: 1,
-        title: 1,
-        category: 1,
-        status: 1,
-        acceptsApplications: 1,
-        institutionIds: 1,
-        updatedAt: 1,
-        applicationCount: { $size: "$applications" },
-      },
-    },
-  ];
   const [rows, total] = await Promise.all([
-    ProgramModel.aggregate<ProgramRow & { applicationCount: number }>(pipeline),
+    ProgramModel.find(match, {
+      slug: 1,
+      title: 1,
+      category: 1,
+      status: 1,
+      acceptsApplications: 1,
+      institutionIds: 1,
+      updatedAt: 1,
+    })
+      .sort({ [options.sort.field]: direction, _id: -1 })
+      .skip((options.page - 1) * options.pageSize)
+      .limit(options.pageSize)
+      .lean<ProgramRow[]>(),
     ProgramModel.countDocuments(match),
   ]);
-  return { total, items: rows.map((row) => toListItem(row, row.applicationCount)) };
+  return { total, items: rows.map(toListItem) };
 }
 
 export interface StaffProgramDetail extends StaffProgramListItem {
@@ -130,9 +112,8 @@ export async function findProgramForStaff(id: string): Promise<StaffProgramDetai
   if (!program) {
     return null;
   }
-  const applicationCount = await ApplicationModel.countDocuments({ programId: program._id });
   return {
-    ...toListItem(program, applicationCount),
+    ...toListItem(program),
     summary: program.summary,
     description: program.description,
     duration: program.duration,

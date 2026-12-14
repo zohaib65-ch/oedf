@@ -1,4 +1,4 @@
-import { listAwardsQuerySchema } from "@/lib/validations/application-review";
+import { listAwardsQuerySchema } from "@/lib/validations/scholarship-award";
 import { requireApiPermission } from "@/server/auth/api-session";
 import { withApiHandler } from "@/server/http/handler";
 import { getAwards } from "@/server/services/scholarship-award.service";

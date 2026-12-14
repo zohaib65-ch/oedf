@@ -1,7 +1,10 @@
 import type { DEPARTMENT_CODES, MESSAGE_SUBJECTS } from "@/lib/constants/enums";
+import { APPLICATION_STATUS_PATH, APPLY_PATH } from "@/lib/constants/site";
+
+type DepartmentCode = (typeof DEPARTMENT_CODES)[number];
 
 interface DepartmentSeed {
-  code: (typeof DEPARTMENT_CODES)[number];
+  code: DepartmentCode;
   slug: string;
   name: string;
   purpose: string;
@@ -10,9 +13,10 @@ interface DepartmentSeed {
 }
 
 /**
- * The foundation's five offices. The purposes and responsibilities are short drafts written from
- * the module ownership in the project brief; the client still has to confirm them
- * (docs/open-questions.md, C25).
+ * The foundation's five offices. Names are the client's (change request, December 2026); the
+ * purposes and responsibilities are short drafts the client still has to confirm
+ * (docs/open-questions.md, C25). Director names are data: they are set on the office records in the
+ * portal (Settings, Offices), never here.
  */
 export const DEPARTMENTS: readonly DepartmentSeed[] = [
   {
@@ -30,50 +34,51 @@ export const DEPARTMENTS: readonly DepartmentSeed[] = [
     order: 1,
   },
   {
-    code: "ADMISSIONS_SCHOLARSHIPS",
-    slug: "admissions-and-scholarships",
-    name: "Admissions & Scholarships",
+    code: "WORKFORCE_SCHOLARSHIP_ADMISSION",
+    slug: "educational-workforce-scholarship-and-admission",
+    name: "Educational Workforce, Scholarship & Admission",
     purpose:
-      "Manages admission and scholarship applications from first submission to final decision.",
+      "Supports learners through admissions and scholarships, and builds the educational workforce.",
     responsibilities: [
-      "Review and verify admission applications",
-      "Review and verify scholarship applications",
+      "Receive and review admission and scholarship requests",
       "Record scholarship awards and renewals",
-      "Support applicants through the process",
+      "Support teachers and the educational workforce",
     ],
     order: 2,
   },
   {
-    code: "HR_TEACHER_MANAGEMENT",
-    slug: "human-resources-and-teacher-management",
-    name: "Human Resources & Teacher Management",
-    purpose: "Manages vacancies and recruitment for the foundation and its institutions.",
+    code: "ENTERPRISE_JOB_CREATION",
+    slug: "enterprise-business-and-job-creation",
+    name: "Enterprise, Business & Job Creation",
+    purpose: "Creates jobs and supports enterprise, small businesses and recruitment.",
     responsibilities: [
       "Publish and manage vacancies",
       "Review job applications",
-      "Shortlist candidates and record recommendations",
+      "Support enterprise and business initiatives",
     ],
     order: 3,
   },
   {
-    code: "INSTITUTIONAL_DEVELOPMENT",
-    slug: "institutional-development-and-management",
-    name: "Institutional Development & Management",
+    code: "VOCATIONAL_TECHNICAL_TRAINING",
+    slug: "vocational-skills-and-technical-training",
+    name: "Vocational Skills and Technical Training",
     purpose:
-      "Develops and oversees the foundation's partner institutions and educational programs.",
+      "Runs vocational and technical training with the foundation's partner institutions and programs.",
     responsibilities: [
-      "Maintain the register of schools, colleges and training centers",
+      "Manage vocational and technical training programs",
+      "Maintain the register of partner institutions",
       "Manage agreements and performance reviews",
-      "Manage educational and vocational programs",
     ],
     order: 4,
   },
   {
-    code: "RESEARCH_POLICY",
-    slug: "research-and-policy-institute",
-    name: "Research & Policy Institute",
-    purpose: "Produces research and policy work and issues directives to the foundation's offices.",
+    code: "MENTAL_HEALTH_RESEARCH_COUNSELLING",
+    slug: "mental-health-research-and-career-counselling",
+    name: "Mental Health, Research & Career Counselling",
+    purpose:
+      "Offers mental health support and career counselling, and produces research to guide the foundation.",
     responsibilities: [
+      "Mental health support and career counselling",
       "Publish reports, policy papers, studies and briefs",
       "Issue directives and follow their progress",
     ],
@@ -81,35 +86,80 @@ export const DEPARTMENTS: readonly DepartmentSeed[] = [
   },
 ];
 
+/**
+ * The office part of a submission's reference number: OEDF-CEO-… for the CEO Office and
+ * OEDF-D1-… to OEDF-D4-… for the departments.
+ */
+export const DEPARTMENT_REFERENCE_CODES = {
+  CEO_OFFICE: "CEO",
+  WORKFORCE_SCHOLARSHIP_ADMISSION: "D1",
+  ENTERPRISE_JOB_CREATION: "D2",
+  VOCATIONAL_TECHNICAL_TRAINING: "D3",
+  MENTAL_HEALTH_RESEARCH_COUNSELLING: "D4",
+} as const satisfies Record<DepartmentCode, string>;
+
+/**
+ * Each office's `office` URL parameter on the Apply page, for example `/apply?office=department-04`.
+ * Short and stable, unlike the office's page slug.
+ */
+export const OFFICE_APPLY_KEYS = {
+  CEO_OFFICE: "ceo-office",
+  WORKFORCE_SCHOLARSHIP_ADMISSION: "department-01",
+  ENTERPRISE_JOB_CREATION: "department-02",
+  VOCATIONAL_TECHNICAL_TRAINING: "department-03",
+  MENTAL_HEALTH_RESEARCH_COUNSELLING: "department-04",
+} as const satisfies Record<DepartmentCode, string>;
+
+/** The Apply page with an office, and optionally one of its categories, already chosen. */
+function applyHref(office: DepartmentCode, category?: string): string {
+  const params = new URLSearchParams({ office: OFFICE_APPLY_KEYS[office] });
+  if (category) {
+    params.set("category", category);
+  }
+  return `${APPLY_PATH}?${params.toString()}`;
+}
+
 /** Public pages that belong to each office, shown on its page. */
 export const DEPARTMENT_RELATED_PAGES: Record<
-  DepartmentSeed["code"],
+  DepartmentCode,
   readonly { label: string; href: string }[]
 > = {
   CEO_OFFICE: [
+    { label: "Apply online", href: applyHref("CEO_OFFICE") },
     { label: "News and events", href: "/news" },
     { label: "Frequently asked questions", href: "/faqs" },
     { label: "Governance", href: "/governance" },
   ],
-  ADMISSIONS_SCHOLARSHIPS: [
-    { label: "Admissions", href: "/admissions" },
-    { label: "Scholarships", href: "/scholarships" },
-    { label: "Application status", href: "/application-status" },
+  WORKFORCE_SCHOLARSHIP_ADMISSION: [
+    { label: "Apply online", href: applyHref("WORKFORCE_SCHOLARSHIP_ADMISSION") },
+    { label: "Application status", href: APPLICATION_STATUS_PATH },
   ],
-  HR_TEACHER_MANAGEMENT: [{ label: "Careers and open vacancies", href: "/careers" }],
-  INSTITUTIONAL_DEVELOPMENT: [
+  ENTERPRISE_JOB_CREATION: [
+    { label: "Apply online", href: applyHref("ENTERPRISE_JOB_CREATION") },
+    { label: "Careers and open vacancies", href: "/careers" },
+  ],
+  VOCATIONAL_TECHNICAL_TRAINING: [
+    { label: "Apply online", href: applyHref("VOCATIONAL_TECHNICAL_TRAINING") },
     { label: "Programs", href: "/programs" },
     { label: "Institutions", href: "/institutions" },
   ],
-  RESEARCH_POLICY: [{ label: "Research and publications", href: "/research" }],
+  MENTAL_HEALTH_RESEARCH_COUNSELLING: [
+    { label: "Apply online", href: applyHref("MENTAL_HEALTH_RESEARCH_COUNSELLING") },
+    { label: "Research and publications", href: "/research" },
+  ],
 };
 
 /** The office a contact message goes to, by its subject. */
 export const SUBJECT_DEPARTMENT_CODE = {
   GENERAL: "CEO_OFFICE",
-  ADMISSIONS: "ADMISSIONS_SCHOLARSHIPS",
-  SCHOLARSHIPS: "ADMISSIONS_SCHOLARSHIPS",
-  CAREERS: "HR_TEACHER_MANAGEMENT",
-  PARTNERSHIPS: "INSTITUTIONAL_DEVELOPMENT",
+  ADMISSIONS: "WORKFORCE_SCHOLARSHIP_ADMISSION",
+  SCHOLARSHIPS: "WORKFORCE_SCHOLARSHIP_ADMISSION",
+  CAREERS: "ENTERPRISE_JOB_CREATION",
+  PARTNERSHIPS: "VOCATIONAL_TECHNICAL_TRAINING",
   OTHER: "CEO_OFFICE",
-} satisfies Record<(typeof MESSAGE_SUBJECTS)[number], DepartmentSeed["code"]>;
+} satisfies Record<(typeof MESSAGE_SUBJECTS)[number], DepartmentCode>;
+
+/** The title of the person who leads an office, shown beside their name. */
+export function officeHeadTitle(code: (typeof DEPARTMENT_CODES)[number]): string {
+  return code === "CEO_OFFICE" ? "Chief Executive Officer" : "Director";
+}

@@ -24,7 +24,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
 import { apiDelete } from "@/lib/api/client";
-import { awardDeleteSchema, type AwardDeleteInput } from "@/lib/validations/application-review";
+import { awardDeleteSchema, type AwardDeleteInput } from "@/lib/validations/scholarship-award";
 
 const KNOWN_FIELDS: ReadonlySet<string> = new Set(["reason"]);
 

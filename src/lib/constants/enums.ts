@@ -5,34 +5,79 @@
 
 export const ROLES = ["SUPER_ADMIN", "CEO_OFFICE", "DIRECTOR", "STAFF"] as const;
 
+/** The CEO Office and the four departments, in display order. */
 export const DEPARTMENT_CODES = [
   "CEO_OFFICE",
-  "ADMISSIONS_SCHOLARSHIPS",
-  "HR_TEACHER_MANAGEMENT",
-  "INSTITUTIONAL_DEVELOPMENT",
-  "RESEARCH_POLICY",
+  "WORKFORCE_SCHOLARSHIP_ADMISSION",
+  "ENTERPRISE_JOB_CREATION",
+  "VOCATIONAL_TECHNICAL_TRAINING",
+  "MENTAL_HEALTH_RESEARCH_COUNSELLING",
 ] as const;
 
-export const APPLICATION_TYPES = ["ADMISSION", "SCHOLARSHIP"] as const;
-
-export const APPLICATION_STATUSES = [
+/**
+ * Where a form submission stands, in the client's words for every office. Published is used only by
+ * forms that allow it (Department 04 research); Archived takes a submission out of the list.
+ */
+export const SUBMISSION_STATUSES = [
   "SUBMITTED",
   "UNDER_REVIEW",
-  "INCOMPLETE",
+  "DOCUMENTS_REQUIRED",
   "VERIFIED",
-  "RECOMMENDED",
   "APPROVED",
   "REJECTED",
-  "WITHDRAWN",
+  "WAITLISTED",
+  "COMPLETED",
+  "PUBLISHED",
+  "ARCHIVED",
 ] as const;
 
-export const DOCUMENT_KINDS = [
-  "PHOTO",
-  "IDENTITY",
-  "RESULT_CARD",
-  "INCOME_PROOF",
-  "OTHER",
+/**
+ * What a note on a submission records: an internal note, a research submission's review, or a
+ * Director's recommendation to appoint a teacher (a record only: it appoints and pays no one).
+ */
+export const SUBMISSION_NOTE_KINDS = [
+  "NOTE",
+  "ACADEMIC_REVIEW",
+  "EDITORIAL_REVIEW",
+  "APPOINTMENT_RECOMMENDATION",
+  "PLACEMENT_RECOMMENDATION",
+  "INITIATIVE_RECOMMENDATION",
+  "PROPOSAL_RECOMMENDATION",
 ] as const;
+
+/** The Director's recommendation a form option takes (a note; it commits OEDF to nothing). */
+export const RECOMMENDATION_KINDS = [
+  "APPOINTMENT_RECOMMENDATION",
+  "PLACEMENT_RECOMMENDATION",
+  "INITIATIVE_RECOMMENDATION",
+  "PROPOSAL_RECOMMENDATION",
+] as const satisfies readonly (typeof SUBMISSION_NOTE_KINDS)[number][];
+
+/** The lists an office manages in the portal (Lists) and its forms offer as choices. */
+export const LIST_KEYS = [
+  "COURSE_CATEGORIES",
+  "COURSES",
+  "SCHOLARSHIP_CATEGORIES",
+  "JOB_CATEGORIES",
+  "BUSINESS_CATEGORIES",
+  "INTERNSHIP_CATEGORIES",
+] as const;
+
+/** Department 02's job placements: a registered job seeker matched with a vacancy. */
+export const PLACEMENT_STATUSES = [
+  "CANDIDATE_REGISTERED",
+  "SHORTLISTED",
+  "REFERRED_TO_EMPLOYER",
+  "INTERVIEW_SCHEDULED",
+  "SELECTED",
+  "NOT_SELECTED",
+  "PLACEMENT_COMPLETED",
+] as const;
+
+export const PLACEMENT_NOTE_KINDS = ["NOTE", "EMPLOYER_FEEDBACK", "RECOMMENDATION"] as const;
+
+/** How a meeting with the CEO is held: asked for on the form, agreed when the request is accepted. */
+export const MEETING_TYPES = ["IN_PERSON", "ONLINE"] as const;
 
 export const AWARD_STATUSES = ["ACTIVE", "ON_HOLD", "ENDED"] as const;
 
@@ -117,12 +162,10 @@ export const CLARIFICATION_REASONS = [
   "OPERATIONAL_IMPOSSIBILITY",
 ] as const;
 
-export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
-
 export const FILE_ACCESS_LEVELS = ["PUBLIC", "PRIVATE"] as const;
 
 export const FILE_PURPOSES = [
-  "APPLICATION_DOCUMENT",
+  "SUBMISSION_FILE",
   "CV",
   "PUBLICATION_PDF",
   "IMAGE",

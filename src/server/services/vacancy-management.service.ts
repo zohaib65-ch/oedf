@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClientSession } from "mongoose";
 import { revalidateTag } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/constants/cache-tags";
@@ -12,9 +13,11 @@ import type {
   VacancyStatusChangeInput,
 } from "@/lib/validations/vacancy";
 import type { StaffContext } from "@/server/auth/api-session";
+import { withTransaction } from "@/server/db/transaction";
 import { AppError } from "@/server/http/errors";
 import { endOfPakistanDay } from "@/server/lib/day-range";
 import {
+  createPublishedVacancy,
   createVacancyDraft,
   deleteDraftVacancy,
   departmentExists,
@@ -66,6 +69,11 @@ export async function getVacancyForStaff(id: string): Promise<StaffVacancyDetail
 
 export function getVacancyOptions(): Promise<{ id: string; title: string }[]> {
   return listVacancyOptions();
+}
+
+/** The vacancies a job seeker can be matched with: every one that has been published. */
+export function getMatchableVacancyOptions(): Promise<{ id: string; title: string }[]> {
+  return listVacancyOptions(true);
 }
 
 async function assertOfficeExists(departmentId: string): Promise<void> {
@@ -189,6 +197,37 @@ export async function changeVacancyStatus(
   });
   revalidateTag(CACHE_TAGS.vacancies, EXPIRE_NOW);
   return getVacancyForStaff(id);
+}
+
+/** A vacancy taken from an employer's verified registration. */
+export type SubmittedVacancy = VacancyFields & { employerName: string; submissionId: string };
+
+/**
+ * Publishes an employer's vacancy on /careers at once (the office verified the employer first),
+ * together with `alongside` (linking the submission) in one transaction. Audit-logged.
+ */
+export async function publishSubmittedVacancy(
+  staff: StaffContext,
+  vacancy: SubmittedVacancy,
+  alongside: (vacancyId: string, session: ClientSession) => Promise<void>,
+): Promise<string> {
+  if (!hasPermission(staff, "vacancies:publish")) {
+    throw forbidden("Only the Director can publish a vacancy.");
+  }
+  const slug = await uniqueSlug("vacancy", vacancy.title);
+  const id = await withTransaction(async (session) => {
+    const created = await createPublishedVacancy(slug, vacancy, session);
+    await alongside(created, session);
+    return created;
+  });
+  await recordAudit(staff, {
+    action: "vacancy.created",
+    entityType: ENTITY_TYPE,
+    entityId: id,
+    metadata: { title: vacancy.title, status: "PUBLISHED", source: "submission" },
+  });
+  revalidateTag(CACHE_TAGS.vacancies, EXPIRE_NOW);
+  return id;
 }
 
 /** Deletes a draft that nobody has applied to. Anything else is closed instead, never deleted. */

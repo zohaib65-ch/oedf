@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
 import { ProseBlock } from "@/components/shared/prose-block";
 import { ClosingCta } from "@/components/site/closing-cta";
-import { DEPARTMENT_RELATED_PAGES } from "@/lib/constants/departments";
+import { DEPARTMENT_RELATED_PAGES, officeHeadTitle } from "@/lib/constants/departments";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { getDepartment } from "@/server/services/department.service";
 
@@ -41,7 +41,7 @@ export async function DepartmentDetail({ params }: { params: Promise<{ slug: str
             title="Contact the department"
             facts={[
               {
-                label: "Director",
+                label: officeHeadTitle(department.code),
                 value: (
                   <span className="flex items-center gap-2">
                     <UserRoundIcon className="size-4 text-gold-text" aria-hidden="true" />

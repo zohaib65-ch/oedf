@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { ExportCsvButton } from "@/components/portal/export-csv-button";
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { JobApplicationsFilter } from "@/features/job-application-review/job-applications-filter";
 import { JobApplicationsTable } from "@/features/job-application-review/job-applications-table";
 import { hasPermission } from "@/lib/constants/permissions";
@@ -37,7 +37,6 @@ export default async function JobApplicationsPage({
     status: query.status,
     view: query.view,
   };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
   const noun = query.view === "ARCHIVED" ? "archived application" : "application";
 
   return (
@@ -72,11 +71,11 @@ export default async function JobApplicationsPage({
           sorting={{ basePath: BASE_PATH, sort: query.sort, params }}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

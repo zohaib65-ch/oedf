@@ -12,6 +12,7 @@ import { ProseBlock } from "@/components/shared/prose-block";
 import { PublicImage } from "@/components/shared/public-image";
 import { ClosingCta } from "@/components/site/closing-cta";
 import { PROGRAM_CATEGORY_LABELS } from "@/lib/constants/labels";
+import { APPLY_PATH } from "@/lib/constants/site";
 import { breadcrumbJsonLd, programJsonLd } from "@/lib/structured-data";
 import { getProgram } from "@/server/services/program.service";
 
@@ -48,8 +49,8 @@ export async function ProgramDetail({ params }: { params: Promise<{ slug: string
         aside={
           <FactsCard title="Program details" facts={facts}>
             {program.acceptsApplications ? (
-              <CtaButton href="/admissions/apply" className="w-full">
-                Apply for admission
+              <CtaButton href={APPLY_PATH} className="w-full">
+                Apply online
               </CtaButton>
             ) : (
               <p className="text-sm text-muted-foreground">

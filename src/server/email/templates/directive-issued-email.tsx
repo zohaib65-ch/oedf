@@ -33,7 +33,7 @@ export function DirectiveIssuedEmail({
       heading="A new directive for your office"
     >
       <Text style={textStyle}>
-        The Research &amp; Policy Institute has issued a directive to {officeName}:
+        Mental Health, Research &amp; Career Counselling has issued a directive to {officeName}:
       </Text>
       <Text style={referenceStyle}>{referenceNumber}</Text>
       <Text style={textStyle}>

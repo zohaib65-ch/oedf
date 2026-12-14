@@ -1,20 +1,25 @@
 import "server-only";
 
+import { choiceLabel } from "@/features/forms/form-labels";
+import { findFormDefinition } from "@/features/forms/form-registry";
 import {
-  APPLICATION_STATUS_LABELS,
-  APPLICATION_TYPE_LABELS,
   JOB_APPLICATION_STATUS_LABELS,
+  PLACEMENT_STATUS_LABELS,
+  SUBMISSION_STATUS_LABELS,
 } from "@/lib/constants/labels";
 import { hasPermission, type Permission } from "@/lib/constants/permissions";
-import type { ListApplicationsQuery } from "@/lib/validations/application-review";
 import type { ListJobApplicationsQuery } from "@/lib/validations/job-application-review";
+import type { ListPlacementsQuery } from "@/lib/validations/placement";
+import type { ListSubmissionsQuery } from "@/lib/validations/submission";
 import type { StaffContext } from "@/server/auth/api-session";
 import { AppError } from "@/server/http/errors";
 import { toCsv } from "@/server/lib/csv";
 import { toPakistanDateTime, toPakistanDay } from "@/server/lib/day-range";
-import { getApplications } from "@/server/services/application-review.service";
+import { listDepartmentsForStaff } from "@/server/repositories/department.repository";
 import { recordAudit } from "@/server/services/audit-log.service";
 import { getJobApplications } from "@/server/services/job-application-review.service";
+import { getPlacements } from "@/server/services/placement.service";
+import { getSubmissions } from "@/server/services/submission-review.service";
 
 /** A larger export is refused; narrowing the filters keeps the file useful and the server quick. */
 const MAX_EXPORT_ROWS = 5000;
@@ -53,47 +58,55 @@ function usedFilters(filters: Record<string, string | undefined>): string {
 }
 
 /**
- * The filtered applications list as CSV, in the list's order. It has the list's columns only:
- * no CNIC, contact or financial details. Every export is recorded in the audit log.
+ * The filtered submissions list as CSV, in the list's order, for what this person may see. It has
+ * the list's columns only: no CNIC or contact details. Every export is recorded in the audit log.
  */
-export async function exportApplications(
+export async function exportSubmissions(
   staff: StaffContext,
-  query: ListApplicationsQuery,
+  query: ListSubmissionsQuery,
 ): Promise<CsvExport> {
-  assertMayExport(staff, "applications:export");
-  const { items, total } = await getApplications({ ...query, page: 1, pageSize: MAX_EXPORT_ROWS });
+  assertMayExport(staff, "submissions:export");
+  const officeNames = new Map(
+    (await listDepartmentsForStaff()).map((office) => [office.id, office.name]),
+  );
+  const { items, total } = await getSubmissions(staff, {
+    ...query,
+    page: 1,
+    pageSize: MAX_EXPORT_ROWS,
+  });
   assertNotTooLarge(total);
   await recordAudit(staff, {
-    action: "applications.exported",
-    entityType: "Application",
+    action: "submissions.exported",
+    entityType: "Submission",
     entityId: LIST_ENTITY_ID,
     metadata: {
       rows: String(items.length),
       filters: usedFilters({
         q: query.q,
-        type: query.type,
+        category: query.category,
         status: query.status,
-        programId: query.programId,
-        city: query.city,
+        office: query.office,
         from: query.from,
         to: query.to,
-        view: query.view,
       }),
     },
   });
   return {
-    fileName: `applications-${toPakistanDay(new Date())}.csv`,
+    fileName: `submissions-${toPakistanDay(new Date())}.csv`,
     csv: toCsv(
-      ["Reference", "Type", "Status", "Applicant", "City", "Program", "Submitted (PKT)"],
-      items.map((item) => [
-        item.referenceNumber,
-        APPLICATION_TYPE_LABELS[item.type],
-        APPLICATION_STATUS_LABELS[item.status],
-        item.applicantName,
-        item.city,
-        item.programTitle,
-        dateTime(item.createdAt),
-      ]),
+      ["Reference", "Form", "Option", "Office", "Status", "Applicant", "Submitted (PKT)"],
+      items.map((item) => {
+        const definition = findFormDefinition(item.formKey);
+        return [
+          item.referenceNumber,
+          definition?.title ?? item.formKey,
+          definition && item.choice ? choiceLabel(definition, item.choice) : null,
+          officeNames.get(item.departmentId) ?? null,
+          SUBMISSION_STATUS_LABELS[item.status],
+          item.applicantName,
+          dateTime(item.createdAt),
+        ];
+      }),
     ),
   };
 }
@@ -136,6 +149,56 @@ export async function exportJobApplications(
         item.vacancyTitle,
         item.interviewAt ? dateTime(item.interviewAt) : null,
         dateTime(item.createdAt),
+      ]),
+    ),
+  };
+}
+
+/** The filtered job placements list as CSV, without CNIC or contact details. Audit-logged. */
+export async function exportPlacements(
+  staff: StaffContext,
+  query: ListPlacementsQuery,
+): Promise<CsvExport> {
+  assertMayExport(staff, "placements:export");
+  const { items, total } = await getPlacements({ ...query, page: 1, pageSize: MAX_EXPORT_ROWS });
+  assertNotTooLarge(total);
+  await recordAudit(staff, {
+    action: "placements.exported",
+    entityType: "JobPlacement",
+    entityId: LIST_ENTITY_ID,
+    metadata: {
+      rows: String(items.length),
+      filters: usedFilters({
+        q: query.q,
+        status: query.status,
+        vacancyId: query.vacancyId,
+        from: query.from,
+        to: query.to,
+      }),
+    },
+  });
+  return {
+    fileName: `placements-${toPakistanDay(new Date())}.csv`,
+    csv: toCsv(
+      [
+        "Job seeker reference",
+        "Candidate",
+        "Vacancy",
+        "Employer",
+        "Status",
+        "Latest interview (PKT)",
+        "Matched (PKT)",
+        "Last changed (PKT)",
+      ],
+      items.map((item) => [
+        item.referenceNumber,
+        item.candidateName,
+        item.vacancyTitle,
+        item.employerName || null,
+        PLACEMENT_STATUS_LABELS[item.status],
+        item.interviewAt ? dateTime(item.interviewAt) : null,
+        dateTime(item.createdAt),
+        dateTime(item.updatedAt),
       ]),
     ),
   };

@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { InstitutionsFilter } from "@/features/institution-management/institutions-filter";
 import { InstitutionsTable } from "@/features/institution-management/institutions-table";
@@ -29,7 +29,6 @@ export default async function InstitutionsPage({
   const query = listInstitutionsQuerySchema.parse(await searchParams);
   const { items, total } = await getInstitutionsForStaff(query);
   const params = { q: query.q, status: query.status, type: query.type };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
@@ -68,11 +67,11 @@ export default async function InstitutionsPage({
           canPublish={hasPermission(access.staff, "institutions:publish")}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

@@ -1,4 +1,4 @@
-import { awardDeleteSchema, awardFormSchema } from "@/lib/validations/application-review";
+import { awardDeleteSchema, awardFormSchema } from "@/lib/validations/scholarship-award";
 import { requireApiPermission } from "@/server/auth/api-session";
 import { withApiHandler } from "@/server/http/handler";
 import { readJson } from "@/server/http/request";

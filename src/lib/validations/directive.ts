@@ -30,7 +30,7 @@ export const listDirectivesQuerySchema = listQuerySchema.extend({
   sort: sortParam(["dueDate", "issuedAt"], "dueDate"),
 });
 
-/** A new directive from the Research & Policy Institute. */
+/** A new directive from the research department (Department 04). */
 export const issueDirectiveSchema = z.object({
   title: shortText("Title", MAX_TITLE_LENGTH),
   body: shortText("Instructions", MAX_BODY_LENGTH),

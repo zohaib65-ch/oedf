@@ -37,6 +37,8 @@ const institutionSchema = new Schema(
     image: imageSchema,
     agreements: { type: [agreementSchema], default: [] },
     reviews: { type: [reviewSchema], default: [] },
+    /** The approved branch or affiliation application it was created from. */
+    submissionId: { type: Schema.Types.ObjectId, ref: "Submission" },
   },
   { timestamps: true },
 );
@@ -44,5 +46,7 @@ const institutionSchema = new Schema(
 // The public site shows only Active institutions marked public.
 institutionSchema.index({ status: 1, isPublic: 1, city: 1, type: 1 });
 institutionSchema.index({ "agreements.renewalDate": 1 });
+// One institution per application.
+institutionSchema.index({ submissionId: 1 }, { unique: true, sparse: true });
 
 export const InstitutionModel = defineModel("Institution", institutionSchema);

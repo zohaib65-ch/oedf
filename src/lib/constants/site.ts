@@ -4,3 +4,7 @@ export const SITE_DESCRIPTION =
   "Omar Education Development Foundation is a non-profit education foundation in Pakistan, offering admissions, scholarships, programs and research.";
 
 export const SECP_REGISTRATION_NUMBER = "0361535";
+
+/** The public Apply page, which lists every office's forms, and the status lookup. */
+export const APPLY_PATH = "/apply";
+export const APPLICATION_STATUS_PATH = "/application-status";

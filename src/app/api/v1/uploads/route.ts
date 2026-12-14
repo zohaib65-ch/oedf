@@ -22,5 +22,5 @@ export const POST = withApiHandler(async (request) => {
       ...UPLOAD_RATE_LIMIT,
     });
   }
-  return ok(createUploadPermission(input));
+  return ok(await createUploadPermission(input));
 });

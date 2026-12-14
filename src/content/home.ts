@@ -1,5 +1,6 @@
 import {
   Award,
+  ClipboardList,
   BookOpenCheck,
   Briefcase,
   ClipboardCheck,
@@ -15,7 +16,11 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { SECP_REGISTRATION_NUMBER } from "@/lib/constants/site";
+import {
+  APPLICATION_STATUS_PATH,
+  APPLY_PATH,
+  SECP_REGISTRATION_NUMBER,
+} from "@/lib/constants/site";
 
 /**
  * Draft copy for the home page, written from the foundation's name and the project brief. The
@@ -38,15 +43,15 @@ export const HERO = {
 export const HERO_MINI_CARDS: readonly (TextBlock & { href: string })[] = [
   {
     icon: GraduationCap,
-    title: "Admissions",
-    description: "Eligibility, documents and steps.",
-    href: "/admissions",
+    title: "Apply online",
+    description: "Every office's forms in one place.",
+    href: APPLY_PATH,
   },
   {
-    icon: Award,
-    title: "Scholarships",
-    description: "Support for learners in financial need.",
-    href: "/scholarships",
+    icon: ClipboardList,
+    title: "Application status",
+    description: "Check your form with its reference number.",
+    href: APPLICATION_STATUS_PATH,
   },
   {
     icon: Briefcase,
@@ -106,12 +111,11 @@ export const WHY_OEDF = {
 export const APPLICANT_GUIDANCE = {
   eyebrow: "Before you apply",
   title: "Have these ready",
-  description: "Applying takes one sitting if your documents are ready.",
+  description: "Each form lists what it needs. Most take one sitting if these are ready.",
   checklist: [
-    "A recent passport-size photograph",
-    "A copy of your CNIC or B-Form",
-    "Your latest result card",
-    "For scholarships: proof of your family's income",
+    "Your CNIC or B-Form number",
+    "A Pakistani mobile number and, if you have one, an email address",
+    "Scans or photos of the documents the form asks for",
   ],
 } as const;
 
@@ -122,7 +126,7 @@ export const HOW_TO_APPLY = {
     {
       icon: Search,
       title: "Check eligibility",
-      description: "Read the requirements for the admission or scholarship you want.",
+      description: "Choose the office you need on the Apply page and read what its form asks for.",
     },
     {
       icon: FileUp,
@@ -132,11 +136,11 @@ export const HOW_TO_APPLY = {
     {
       icon: ClipboardCheck,
       title: "Submit online",
-      description: "Complete the form and receive your reference number by email.",
+      description: "Complete the form and receive your reference number straight away.",
     },
     {
       icon: LineChart,
-      title: "Track your application",
+      title: "Track your form",
       description: "Use your reference number and email to see where it stands.",
     },
   ] satisfies readonly TextBlock[],

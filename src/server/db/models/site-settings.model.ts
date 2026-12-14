@@ -1,6 +1,11 @@
 import "server-only";
 import { Schema } from "mongoose";
 
+import {
+  DEFAULT_FORM_UPLOAD_MB,
+  DEFAULT_RESEARCH_UPLOAD_MB,
+  MAX_FORM_UPLOAD_MB,
+} from "@/lib/constants/uploads";
 import { defineModel } from "@/server/db/define-model";
 
 export const SITE_SETTINGS_KEY = "site";
@@ -49,8 +54,15 @@ const siteSettingsSchema = new Schema(
     social: { type: socialLinksSchema, default: () => ({}) },
     impactNumbers: { type: [impactNumberSchema], default: [] },
     announcement: { type: announcementSchema, default: () => ({}) },
-    admissionsOpen: { type: Boolean, default: false },
-    scholarshipsOpen: { type: Boolean, default: false },
+    /** The largest file a visitor may upload with a public form, in MB. */
+    maxUploadMb: { type: Number, default: DEFAULT_FORM_UPLOAD_MB, min: 1, max: MAX_FORM_UPLOAD_MB },
+    /** The largest research manuscript, book or chapter file a public form accepts, in MB. */
+    maxResearchUploadMb: {
+      type: Number,
+      default: DEFAULT_RESEARCH_UPLOAD_MB,
+      min: 1,
+      max: MAX_FORM_UPLOAD_MB,
+    },
   },
   { timestamps: true, collection: "siteSettings" },
 );

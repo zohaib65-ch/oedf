@@ -41,6 +41,56 @@ export const phoneText = z
     return digits >= MIN_PHONE_DIGITS && digits <= MAX_PHONE_DIGITS;
   }, "Enter a valid phone number");
 
+/**
+ * A Pakistani mobile number: 03XX XXXXXXX, or with the country code (+92, 0092 or 92) instead of
+ * the first 0. Spaces and dashes are allowed. Saved in the international form, +923XXXXXXXXX.
+ */
+export const pakistanMobileText = z
+  .string()
+  .trim()
+  .transform((value) => value.replaceAll(/[\s-]/g, ""))
+  .pipe(
+    z
+      .string()
+      .regex(/^(?:\+92|0092|92|0)3\d{9}$/, "Enter a Pakistani mobile number, like 0300 1234567"),
+  )
+  .transform((value) => `+92${value.slice(-10)}`);
+
+const INTERNATIONAL_MOBILE = /^(?:\+|00)[1-9]\d{6,14}$/;
+
+/**
+ * A mobile number from any country: a Pakistani one in any form `pakistanMobileText` takes, or
+ * another country's with its code (+44 7911 123456 or 0044 …). Saved as + and the digits.
+ */
+export const internationalMobileText = z
+  .string()
+  .trim()
+  .transform((value) => value.replaceAll(/[\s-]/g, ""))
+  .pipe(
+    z
+      .string()
+      .refine(
+        (value) => pakistanMobileText.safeParse(value).success || INTERNATIONAL_MOBILE.test(value),
+        "Enter a mobile number, like 0300 1234567, or with its country code, like +44 7911 123456",
+      ),
+  )
+  .transform((value) => {
+    const pakistani = pakistanMobileText.safeParse(value);
+    return pakistani.success ? pakistani.data : `+${value.replace(/^(?:\+|00)/, "")}`;
+  });
+
+/** A position from the browser's GPS. */
+export const locationSchema = z.object(
+  {
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    accuracyMeters: z.number().min(0),
+  },
+  "Share your location",
+);
+
+export type LocationValue = z.infer<typeof locationSchema>;
+
 /** A CNIC or B-Form number: 13 digits, with or without dashes. Stored without dashes. */
 export const cnicText = z
   .string()
@@ -110,15 +160,6 @@ export const filterEnum = <const T extends readonly [string, ...string[]]>(value
       z.enum(values).optional(),
     )
     .catch(undefined);
-
-/** A filter that is free text, such as a city. Empty means no filter. */
-export const filterText = z
-  .string()
-  .trim()
-  .max(MAX_QUERY_LENGTH)
-  .transform((value) => value || undefined)
-  .optional()
-  .catch(undefined);
 
 /** A day typed in a date filter (YYYY-MM-DD). Anything else means no filter. */
 export const filterDate = z.iso.date().optional().catch(undefined);

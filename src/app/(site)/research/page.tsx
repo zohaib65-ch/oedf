@@ -22,7 +22,7 @@ export default function PublicationPage({ searchParams }: PageProps<"/research">
       <PageHero
         eyebrow="Research"
         title="Research and policy work"
-        description="Reports, policy papers, studies and briefs from the Research and Policy Institute."
+        description="Reports, policy papers, studies and briefs from the Mental Health, Research & Career Counselling department."
       />
       <Section>
         <Container>

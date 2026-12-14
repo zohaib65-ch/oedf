@@ -34,7 +34,7 @@ function forbidden(message: string): AppError {
   return new AppError("FORBIDDEN", message);
 }
 
-/** Programs appear on program, institution and application pages, so all of them are refreshed. */
+/** Programs appear on program and institution pages, so all of them are refreshed. */
 function expirePublicPages(): void {
   revalidateTag(CACHE_TAGS.programs, EXPIRE_NOW);
   revalidateTag(CACHE_TAGS.institutions, EXPIRE_NOW);
@@ -175,10 +175,7 @@ export async function updateProgram(
   return getProgramForStaff(id);
 }
 
-/**
- * Deletes a program nobody applied to. Staff may delete drafts; a published or archived program
- * needs a Director. One with applications is archived instead.
- */
+/** Deletes a program. Staff may delete drafts; a published or archived program needs a Director. */
 export async function deleteProgram(staff: StaffContext, id: string): Promise<void> {
   if (!hasPermission(staff, "programs:write")) {
     throw forbidden("You do not have permission to delete programs.");
@@ -186,12 +183,6 @@ export async function deleteProgram(staff: StaffContext, id: string): Promise<vo
   const program = await getProgramForStaff(id);
   if (program.status !== "DRAFT" && !hasPermission(staff, "programs:publish")) {
     throw forbidden("Only a Director can delete a program that was published.");
-  }
-  if (program.applicationCount > 0) {
-    throw new AppError(
-      "CONFLICT",
-      "Applications chose this program, so it cannot be deleted. Archive it instead.",
-    );
   }
   if (!(await deleteProgramRecord(id, program.status))) {
     throw new AppError("CONFLICT", STALE_MESSAGE);

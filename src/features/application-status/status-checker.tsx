@@ -11,11 +11,14 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/text-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FieldGroup } from "@/components/ui/field";
-import { MissingDocumentsForm } from "@/features/application-status/missing-documents-form";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
 import { apiPost } from "@/lib/api/client";
-import { statusLookupSchema, type StatusLookupInput } from "@/lib/validations/application";
-import type { PublicApplicationStatus } from "@/server/services/application.service";
+import {
+  REFERENCE_EXAMPLE,
+  statusLookupSchema,
+  type StatusLookupInput,
+} from "@/lib/validations/submission";
+import type { PublicSubmissionStatus } from "@/server/services/submission.service";
 
 const LABELS = { referenceNumber: "Reference number", email: "Email" };
 const KNOWN_FIELDS = new Set(Object.keys(LABELS));
@@ -27,8 +30,7 @@ export function StatusChecker() {
     resolver: zodResolver(statusLookupSchema),
     defaultValues: { referenceNumber: "", email: "", faxNumber: "" },
   });
-  const [result, setResult] = useState<PublicApplicationStatus | undefined>();
-  const [owner, setOwner] = useState<{ referenceNumber: string; email: string } | undefined>();
+  const [result, setResult] = useState<PublicSubmissionStatus | undefined>();
   const [formError, setFormError] = useState<string | undefined>();
   const [focusKey, setFocusKey] = useState(0);
 
@@ -37,8 +39,7 @@ export function StatusChecker() {
       setFormError(undefined);
       setResult(undefined);
       try {
-        setResult(await apiPost<PublicApplicationStatus>("/applications/status-lookup", values));
-        setOwner({ referenceNumber: values.referenceNumber, email: values.email });
+        setResult(await apiPost<PublicSubmissionStatus>("/submissions/status-lookup", values));
       } catch (error: unknown) {
         setFormError(applyApiErrors(error, form.setError, KNOWN_FIELDS));
         setFocusKey((key) => key + 1);
@@ -67,15 +68,15 @@ export function StatusChecker() {
             control={form.control}
             name="referenceNumber"
             label="Reference number"
-            placeholder="OEDF-ADM-2026-000123"
-            description="For example OEDF-ADM-2026-000123."
+            placeholder={REFERENCE_EXAMPLE}
+            description={`For example ${REFERENCE_EXAMPLE}.`}
             autoComplete="off"
           />
           <TextField
             control={form.control}
             name="email"
             label="Email"
-            placeholder="The email you applied with"
+            placeholder="The email you gave on the form"
             type="email"
             autoComplete="email"
           />
@@ -84,32 +85,27 @@ export function StatusChecker() {
         <SubmitButton isSubmitting={form.formState.isSubmitting}>Check status</SubmitButton>
       </form>
 
-      {result && owner ? (
+      {result ? (
         <section
           aria-live="polite"
           className="space-y-6 rounded-xl border border-border bg-white p-8 shadow-card"
         >
           <div>
-            <p className="text-xs font-bold tracking-widest text-gold-text uppercase">Status</p>
+            <p className="text-sm text-muted-foreground">{result.formTitle}</p>
+            <p className="mt-3 text-xs font-bold tracking-widest text-gold-text uppercase">
+              Status
+            </p>
             <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">
               {result.label}
             </h2>
             <p className="mt-3 text-lg text-muted-foreground">{result.nextStep}</p>
-            {result.endedReason ? (
+            {result.message ? (
               <div className="mt-4 rounded-lg border border-border bg-muted p-4">
-                <p className="text-sm font-bold text-foreground">Reason</p>
-                <p className="mt-1 whitespace-pre-line text-foreground">{result.endedReason}</p>
+                <p className="text-sm font-bold text-foreground">What the office needs from you</p>
+                <p className="mt-1 whitespace-pre-line text-foreground">{result.message}</p>
               </div>
             ) : null}
           </div>
-          {result.status === "INCOMPLETE" ? (
-            <MissingDocumentsForm
-              key={owner.referenceNumber}
-              owner={owner}
-              missingItems={result.missingItems}
-              onUpdated={setResult}
-            />
-          ) : null}
         </section>
       ) : null}
     </div>

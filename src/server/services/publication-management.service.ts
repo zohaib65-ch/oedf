@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClientSession } from "mongoose";
 import { revalidateTag } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/constants/cache-tags";
@@ -266,4 +267,51 @@ export async function deletePublication(staff: StaffContext, id: string): Promis
   if (publication.status !== "DRAFT") {
     expirePublicPages();
   }
+}
+
+/** An accepted research submission, ready to go on the public Research page. */
+export interface SubmittedWork {
+  title: string;
+  type: PublicationFields["type"];
+  summary: string;
+  /** The submitting author first, then every co-author: OEDF is never named as the author. */
+  authors: string[];
+  tags: string[];
+}
+
+/**
+ * Publishes a submitted work as a Publication, live at once, in the same transaction as the
+ * caller's own change (the submission's move to Published), so neither happens without the other.
+ * Its PDF is added afterwards in Publications: the submitted files stay private to the office.
+ */
+export async function publishSubmittedWork(
+  staff: StaffContext,
+  work: SubmittedWork,
+  alongside: (publicationId: string, session: ClientSession) => Promise<void>,
+): Promise<string> {
+  const id = newId();
+  const slug = await uniqueSlug("publication", work.title);
+  await withTransaction(async (session) => {
+    await createPublicationRecord(
+      id,
+      slug,
+      {
+        ...work,
+        status: "PUBLISHED",
+        publishedOn: toPakistanDay(new Date()),
+        pdfFileId: null,
+        cover: null,
+      },
+      session,
+    );
+    await alongside(id, session);
+  });
+  await recordAudit(staff, {
+    action: "publication.created",
+    entityType: ENTITY_TYPE,
+    entityId: id,
+    metadata: { title: work.title, status: "PUBLISHED", source: "submission" },
+  });
+  expirePublicPages();
+  return id;
 }

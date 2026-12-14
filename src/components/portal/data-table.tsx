@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -30,7 +31,11 @@ export interface DataTableColumn<TRow> {
   sortKey?: string;
   /** An actions column cannot be hidden and has a visually hidden header. */
   isActions?: boolean;
+  /** Lets a column of long text wrap onto more lines instead of widening the table. */
+  isWrapping?: boolean;
 }
+
+const WRAPPING_CELL = "min-w-48 max-w-80 whitespace-normal";
 
 /** Where the list lives and its current URL parameters, so a sortable header can link to the new order. */
 export interface DataTableSorting {
@@ -74,10 +79,16 @@ function SortableHeader({
   return (
     <Link
       href={buildHref(sorting.basePath, { ...sorting.params, sort: next, page: undefined })}
-      className="inline-flex items-center gap-1 hover:text-foreground"
+      className={cn(
+        "-mx-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-white/10 hover:text-white",
+        (isAscending || isDescending) && "text-gold",
+      )}
     >
       {header}
-      <Icon className="size-3.5" aria-hidden="true" />
+      <Icon
+        className={cn("size-3.5", !isAscending && !isDescending && "opacity-50")}
+        aria-hidden="true"
+      />
       <span className="sr-only">, sort {next.startsWith("-") ? "descending" : "ascending"}</span>
     </Link>
   );
@@ -161,12 +172,20 @@ export function DataTable<TRow>({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="rounded-lg border bg-card">
+      <div className="min-w-0 overflow-hidden rounded-xl border bg-card shadow-xs">
         <Table aria-label={label}>
-          <TableHeader>
+          <TableHeader className="bg-navy [&_tr]:border-navy [&_tr]:hover:bg-navy">
             <TableRow>
               {visibleColumns.map((column) => (
-                <TableHead key={column.id} scope="col" aria-sort={ariaSort(column.sortKey)}>
+                <TableHead
+                  key={column.id}
+                  scope="col"
+                  aria-sort={ariaSort(column.sortKey)}
+                  className={cn(
+                    "h-11 px-3 text-xs font-semibold tracking-wide text-white/80 uppercase",
+                    column.isWrapping && WRAPPING_CELL,
+                  )}
+                >
                   <HeaderContent column={column} sorting={sorting} />
                 </TableHead>
               ))}
@@ -179,7 +198,12 @@ export function DataTable<TRow>({
                 className={isRowHighlighted?.(row) ? "bg-destructive/5" : undefined}
               >
                 {visibleColumns.map((column) => (
-                  <TableCell key={column.id}>{column.cell(row)}</TableCell>
+                  <TableCell
+                    key={column.id}
+                    className={cn("px-3 py-3", column.isWrapping && WRAPPING_CELL)}
+                  >
+                    {column.cell(row)}
+                  </TableCell>
                 ))}
               </TableRow>
             ))}

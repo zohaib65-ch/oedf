@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { VacanciesFilter } from "@/features/vacancies/vacancies-filter";
 import { VacanciesTable } from "@/features/vacancies/vacancies-table";
@@ -36,7 +36,6 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/portal
     departmentId: query.departmentId,
     type: query.type,
   };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
@@ -73,11 +72,11 @@ export default async function VacanciesPage({ searchParams }: PageProps<"/portal
           sorting={{ basePath: BASE_PATH, sort: query.sort, params }}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

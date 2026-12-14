@@ -1,5 +1,5 @@
 import "server-only";
-import mongoose, { type PipelineStage } from "mongoose";
+import mongoose, { type ClientSession, type PipelineStage } from "mongoose";
 
 import type { EMPLOYMENT_TYPES, VACANCY_STATUSES } from "@/lib/constants/enums";
 import { effectiveVacancyStatus } from "@/lib/constants/vacancy-workflow";
@@ -163,6 +163,9 @@ export async function listVacanciesForStaff(
 
 export interface StaffVacancyDetail extends StaffVacancyListItem {
   departmentId: string;
+  /** For a vacancy published from an employer's registration: the employer and that submission. */
+  employerName: string;
+  submissionId: string | null;
   description: string;
   requirements: string;
   /** The deadline as the day staff picked (YYYY-MM-DD, Pakistan time). */
@@ -187,6 +190,8 @@ export async function findVacancyForStaff(
   return {
     ...toListItem(vacancy, applicationCount, departmentNames, now),
     departmentId: vacancy.departmentId.toString(),
+    employerName: vacancy.employerName,
+    submissionId: vacancy.submissionId ? vacancy.submissionId.toString() : null,
     description: vacancy.description,
     requirements: vacancy.requirements,
     deadlineDay: toPakistanDay(vacancy.deadline),
@@ -209,6 +214,30 @@ export interface VacancyFields {
 export async function createVacancyDraft(slug: string, fields: VacancyFields): Promise<string> {
   await connectDb();
   const [created] = await VacancyModel.insertMany([{ ...fields, slug, status: "DRAFT" }]);
+  if (!created) {
+    throw new Error("The vacancy was not created.");
+  }
+  return created._id.toString();
+}
+
+/** Saves a vacancy from an employer's verified registration, published at once, and returns its ID. */
+export async function createPublishedVacancy(
+  slug: string,
+  fields: VacancyFields & { employerName: string; submissionId: string },
+  session: ClientSession,
+): Promise<string> {
+  const [created] = await VacancyModel.insertMany(
+    [
+      {
+        ...fields,
+        submissionId: new mongoose.Types.ObjectId(fields.submissionId),
+        slug,
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+      },
+    ],
+    { session },
+  );
   if (!created) {
     throw new Error("The vacancy was not created.");
   }
@@ -257,10 +286,17 @@ export async function deleteDraftVacancy(id: string): Promise<boolean> {
   return result.deletedCount === 1;
 }
 
-/** Every vacancy as a choice for a filter, newest first. */
-export async function listVacancyOptions(): Promise<{ id: string; title: string }[]> {
+/** Every vacancy (or, with `publishedOnly`, every one ever published) as a choice, newest first. */
+export async function listVacancyOptions(
+  publishedOnly = false,
+): Promise<{ id: string; title: string }[]> {
   await connectDb();
-  const vacancies = await VacancyModel.find({}, { title: 1 }).sort({ createdAt: -1 }).lean();
+  const vacancies = await VacancyModel.find(
+    publishedOnly ? { status: mongoose.trusted({ $ne: "DRAFT" }) } : {},
+    { title: 1 },
+  )
+    .sort({ createdAt: -1 })
+    .lean();
   return vacancies.map((vacancy) => ({ id: vacancy._id.toString(), title: vacancy.title }));
 }
 

@@ -7,7 +7,7 @@ import { ConfirmButton } from "@/components/portal/confirm-button";
 import { apiPatch } from "@/lib/api/client";
 
 interface ArchiveButtonProps {
-  /** The record's API path, for example `/applications/{id}`; it takes `{ isArchived }`. */
+  /** The record's API path, for example `/job-applications/{id}`; it takes `{ isArchived }`. */
   endpoint: string;
   isArchived: boolean;
 }

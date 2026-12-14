@@ -4,12 +4,14 @@ import type { UploadPurpose } from "@/lib/constants/uploads";
 import type { UploadedFile } from "@/lib/validations/common";
 import { AppError } from "@/server/http/errors";
 import { findSavedPublicIds } from "@/server/repositories/file-asset.repository";
-import { inspectUpload, type InspectedUpload } from "@/server/storage/cloudinary";
+import { inspectUpload, type InspectedUpload, type UploadScope } from "@/server/storage/cloudinary";
 
 export interface UploadToVerify {
   /** The form field the file came from, so an error can point at it (for example `documents.photo`). */
   field: string;
   file: UploadedFile;
+  /** This file's own size limit, when it differs from the scope's (a research manuscript, for example). */
+  maxBytes?: number;
 }
 
 export interface VerifiedUpload extends InspectedUpload {
@@ -25,6 +27,7 @@ export interface VerifiedUpload extends InspectedUpload {
 export async function verifyUploads(
   uploads: readonly UploadToVerify[],
   purpose: UploadPurpose,
+  scope: UploadScope = {},
 ): Promise<VerifiedUpload[]> {
   const publicIds = uploads.map(({ file }) => file.publicId);
   if (new Set(publicIds).size !== publicIds.length) {
@@ -40,7 +43,9 @@ export async function verifyUploads(
           "This file was already used. Please upload it again.",
         );
       }
-      return { ...upload, ...(await inspectUpload(upload.file, purpose)) };
+      const fileScope =
+        upload.maxBytes === undefined ? scope : { ...scope, maxBytes: upload.maxBytes };
+      return { ...upload, ...(await inspectUpload(upload.file, purpose, fileScope)) };
     }),
   );
 

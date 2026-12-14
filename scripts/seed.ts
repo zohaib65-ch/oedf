@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import { z } from "zod";
 
 import { DEPARTMENTS } from "@/lib/constants/departments";
+import { LIST_KEYS } from "@/lib/constants/enums";
+import { LIST_SEEDS } from "@/lib/constants/lists";
 import { MIN_PASSWORD_LENGTH } from "@/lib/validations/auth";
 import { getAuth } from "@/server/auth/auth";
 import { connectDb } from "@/server/db/connection";
@@ -12,6 +14,7 @@ import {
   ensureDepartments,
   findDepartmentIdByCode,
 } from "@/server/repositories/department.repository";
+import { seedListItems } from "@/server/repositories/list-item.repository";
 import { ensureSiteSettings } from "@/server/repositories/site-settings.repository";
 
 import { ask } from "./prompt";
@@ -33,8 +36,6 @@ const DEFAULT_SETTINGS = {
     email: "",
     officeHours: "",
   },
-  admissionsOpen: false,
-  scholarshipsOpen: false,
 };
 
 const credentialsSchema = z.object({
@@ -98,10 +99,19 @@ async function seed(): Promise<void> {
   const departmentsCreated = await ensureDepartments(DEPARTMENTS);
   const settingsCreated = await ensureSiteSettings(DEFAULT_SETTINGS);
   const adminCreated = await ensureSuperAdmin();
+  // Starting items for the Lists module, added only to a list that is still empty.
+  const listsSeeded: string[] = [];
+  for (const list of LIST_KEYS) {
+    const names = LIST_SEEDS[list];
+    if (names) {
+      listsSeeded.push(`${list} ${String(await seedListItems(list, names))}`);
+    }
+  }
 
   console.info(`Offices created: ${departmentsCreated} of ${DEPARTMENTS.length}`);
   console.info(`Site settings: ${settingsCreated ? "created" : "already present"}`);
   console.info(`Super Admin: ${adminCreated ? "created" : "already present"}`);
+  console.info(`List items added: ${listsSeeded.join(", ")}`);
 }
 
 try {

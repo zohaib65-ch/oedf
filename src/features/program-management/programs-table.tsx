@@ -49,7 +49,6 @@ const columns: DataTableColumn<StaffProgramListItem>[] = [
     cell: (program) => (program.acceptsApplications ? "Yes" : "No"),
   },
   { id: "institutions", header: "Institutions", cell: (program) => program.institutionCount },
-  { id: "applicationCount", header: "Applications", cell: (program) => program.applicationCount },
   {
     id: "updated",
     header: "Last changed",
@@ -60,9 +59,6 @@ const columns: DataTableColumn<StaffProgramListItem>[] = [
 
 /** Why a row's delete is greyed out, or null when it can be deleted. The server checks the same. */
 function deleteBlocker(program: StaffProgramListItem, canPublish: boolean): string | null {
-  if (program.applicationCount > 0) {
-    return "Has applications: archive it instead";
-  }
   if (program.status !== "DRAFT" && !canPublish) {
     return "Not a draft: a Director deletes it";
   }

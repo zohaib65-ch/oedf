@@ -2,19 +2,18 @@ import "server-only";
 
 import { AWARD_PERIOD_LABELS, AWARD_STATUS_LABELS } from "@/lib/constants/labels";
 import { hasPermission } from "@/lib/constants/permissions";
+import { parseSort } from "@/lib/validations/common";
 import type {
   AwardDeleteInput,
   AwardFormInput,
   ListAwardsQuery,
-} from "@/lib/validations/application-review";
-import { parseSort } from "@/lib/validations/common";
+} from "@/lib/validations/scholarship-award";
 import type { StaffContext } from "@/server/auth/api-session";
 import { withTransaction } from "@/server/db/transaction";
 import { sendEmail } from "@/server/email/send-email";
 import { ScholarshipEndedEmail } from "@/server/email/templates/scholarship-ended-email";
 import { AppError } from "@/server/http/errors";
 import { toDayRange } from "@/server/lib/day-range";
-import { findApplicationDetail } from "@/server/repositories/application-review.repository";
 import {
   addAwardNote,
   deleteAward as deleteAwardRecord,
@@ -24,6 +23,7 @@ import {
   type AwardDetail,
   type AwardListItem,
 } from "@/server/repositories/scholarship-award.repository";
+import { findSubmissionDetail } from "@/server/repositories/submission.repository";
 import { recordAudit } from "@/server/services/audit-log.service";
 
 const ENTITY_TYPE = "ScholarshipAward";
@@ -114,8 +114,8 @@ export async function addAwardProgressNote(
 
 /**
  * Deletes an award and ends the scholarship, after a confirmation with a reason. Needs
- * `awards:manage` and `content:delete` (the Admissions Director, Super Admin). The application is
- * marked as ended with the reason, the student is emailed the reason, and the status page shows it.
+ * `awards:manage` and `content:delete` (the Department 01 Director, Super Admin). The submission
+ * gets a note with the reason, and the student is emailed the reason when they gave an email.
  */
 export async function deleteAward(
   staff: StaffContext,
@@ -126,10 +126,10 @@ export async function deleteAward(
     throw new AppError("FORBIDDEN", "You do not have permission to delete awards.");
   }
   const award = await getAward(id);
-  const application = await findApplicationDetail(award.applicationId);
+  const submission = await findSubmissionDetail(award.submissionId);
   const isDeleted = await withTransaction((session) =>
     deleteAwardRecord(
-      { id, applicationId: award.applicationId },
+      { id, submissionId: award.submissionId },
       { reason: input.reason, actor: { id: staff.id, name: staff.name } },
       session,
     ),
@@ -137,12 +137,12 @@ export async function deleteAward(
   if (!isDeleted) {
     throw new AppError("NOT_FOUND", NOT_FOUND);
   }
-  if (application) {
+  if (submission?.applicant.email) {
     await sendEmail({
-      to: application.applicant.email,
+      to: submission.applicant.email,
       subject: `Your scholarship has ended (${award.referenceNumber})`,
       template: ScholarshipEndedEmail({
-        applicantName: application.applicant.fullName,
+        applicantName: submission.applicant.name,
         referenceNumber: award.referenceNumber,
         reason: input.reason,
       }),

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { UserFormDialog } from "@/features/users/user-form-dialog";
 import { UsersFilter } from "@/features/users/users-filter";
@@ -31,7 +31,6 @@ export default async function UsersPage({ searchParams }: PageProps<"/portal/use
     value: department.id,
     label: department.name,
   }));
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
   const params = { q: query.q, role: query.role };
   const getHref = (page: number) =>
     buildHref("/portal/users", { ...params, sort: query.sort, page });
@@ -65,7 +64,12 @@ export default async function UsersPage({ searchParams }: PageProps<"/portal/use
           sorting={{ basePath: "/portal/users", sort: query.sort, params }}
         />
       )}
-      <Pagination page={query.page} pageCount={pageCount} getHref={getHref} className="mt-4" />
+      <PortalPagination
+        page={query.page}
+        pageSize={query.pageSize}
+        total={total}
+        getHref={getHref}
+      />
     </>
   );
 }

@@ -89,6 +89,23 @@ export default async function VacancyPage({ params }: PageProps<"/portal/vacanci
                 <DetailList
                   items={[
                     { label: "Office", value: vacancy.departmentName },
+                    ...(vacancy.employerName
+                      ? [
+                          {
+                            label: "Employer",
+                            value: vacancy.submissionId ? (
+                              <Link
+                                href={`/portal/submissions/${vacancy.submissionId}`}
+                                className={linkClass}
+                              >
+                                {vacancy.employerName}
+                              </Link>
+                            ) : (
+                              vacancy.employerName
+                            ),
+                          },
+                        ]
+                      : []),
                     { label: "City", value: vacancy.city },
                     {
                       label: "Type of post",

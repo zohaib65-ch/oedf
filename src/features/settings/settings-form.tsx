@@ -15,6 +15,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useUpdateSettings } from "@/features/settings/hooks/use-settings-mutations";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
 import {
+  DEFAULT_FORM_UPLOAD_MB,
+  DEFAULT_RESEARCH_UPLOAD_MB,
+  MAX_FORM_UPLOAD_MB,
+} from "@/lib/constants/uploads";
+import {
   updateSettingsSchema,
   type UpdateSettingsFormValues,
   type UpdateSettingsInput,
@@ -31,7 +36,7 @@ const SOCIAL_FIELDS = [
 
 const MAX_IMPACT_NUMBERS = 8;
 
-/** Contact details, social links, announcement bar, impact figures and the intake switches. */
+/** Contact details, social links, announcement bar, impact figures and the form upload limits. */
 export function SettingsForm({ settings }: { settings: PublicSiteSettingsRecord }) {
   const [formError, setFormError] = useState<string | undefined>();
   const save = useUpdateSettings();
@@ -196,14 +201,14 @@ export function SettingsForm({ settings }: { settings: PublicSiteSettingsRecord 
                 control={form.control}
                 name="announcement.text"
                 label="Text"
-                placeholder="For example Admissions for Fall 2026 are open"
+                placeholder="For example Scholarship applications for 2026 are open"
               />
             </div>
             <TextField
               control={form.control}
               name="announcement.linkUrl"
               label="Link"
-              placeholder="For example /admissions"
+              placeholder="For example /apply"
               description="A page on this site (starting with /) or a full web address. Optional."
             />
           </div>
@@ -212,23 +217,29 @@ export function SettingsForm({ settings }: { settings: PublicSiteSettingsRecord 
 
       <Card>
         <CardHeader>
-          <CardTitle>Intake</CardTitle>
+          <CardTitle>Public forms</CardTitle>
           <CardDescription>
-            Applications are accepted only while these are on. Turn them off to close an intake.
+            The largest file a visitor may attach to a form on the Apply page.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-border p-4">
-              <CheckboxField control={form.control} name="admissionsOpen">
-                Admissions are open
-              </CheckboxField>
-            </div>
-            <div className="rounded-lg border border-border p-4">
-              <CheckboxField control={form.control} name="scholarshipsOpen">
-                Scholarships are open
-              </CheckboxField>
-            </div>
+          <div className="grid max-w-2xl gap-6 sm:grid-cols-2">
+            <TextField
+              control={form.control}
+              name="maxUploadMb"
+              label="Largest file (MB)"
+              placeholder={String(DEFAULT_FORM_UPLOAD_MB)}
+              inputMode="numeric"
+              description={`From 1 to ${String(MAX_FORM_UPLOAD_MB)} MB. Applies to new uploads.`}
+            />
+            <TextField
+              control={form.control}
+              name="maxResearchUploadMb"
+              label="Largest research file (MB)"
+              placeholder={String(DEFAULT_RESEARCH_UPLOAD_MB)}
+              inputMode="numeric"
+              description={`Research papers, manuscripts and books. From 1 to ${String(MAX_FORM_UPLOAD_MB)} MB.`}
+            />
           </div>
         </CardContent>
       </Card>
@@ -238,7 +249,7 @@ export function SettingsForm({ settings }: { settings: PublicSiteSettingsRecord 
         <p className="text-sm text-muted-foreground">
           {form.formState.isDirty
             ? "You have unsaved changes."
-            : "Saves contact details, social links, impact numbers, the announcement bar and intake."}
+            : "Saves contact details, social links, impact numbers, the announcement bar and the upload limits."}
         </p>
         <SaveButton isPending={form.formState.isSubmitting} size="lg">
           Save settings

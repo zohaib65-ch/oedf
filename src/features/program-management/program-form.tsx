@@ -158,7 +158,7 @@ export function ProgramForm({
           maxLength={10_000}
         />
         <CheckboxField control={form.control} name="acceptsApplications">
-          Accepts applications (shown in the admission form while published)
+          Accepts applications (its page links to the Apply page while published)
         </CheckboxField>
         <CheckboxListField
           control={form.control}

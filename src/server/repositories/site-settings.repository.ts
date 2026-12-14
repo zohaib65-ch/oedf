@@ -1,5 +1,6 @@
 import "server-only";
 
+import { DEFAULT_FORM_UPLOAD_MB, DEFAULT_RESEARCH_UPLOAD_MB } from "@/lib/constants/uploads";
 import { connectDb } from "@/server/db/connection";
 import { SITE_SETTINGS_KEY, SiteSettingsModel } from "@/server/db/models/site-settings.model";
 
@@ -21,9 +22,15 @@ export interface PublicSiteSettingsRecord {
   announcement: { isActive: boolean; text: string; linkUrl: string };
   mapUrl: string;
   impactNumbers: { label: string; value: number }[];
-  admissionsOpen: boolean;
-  scholarshipsOpen: boolean;
+  /** The form-file size limit in MB. */
+  maxUploadMb: number;
+  /** The size limit of research files (manuscripts, books, chapters) in MB. */
+  maxResearchUploadMb: number;
 }
+
+// A settings document saved before these fields existed has none until the next save.
+const toUploadMb = (value: unknown, fallback: number) =>
+  Number.isInteger(value) ? Number(value) : fallback;
 
 /** The settings the public site shows, or null before the settings document exists. */
 export async function findPublicSiteSettings(): Promise<PublicSiteSettingsRecord | null> {
@@ -36,8 +43,8 @@ export async function findPublicSiteSettings(): Promise<PublicSiteSettingsRecord
       announcement: 1,
       mapUrl: 1,
       impactNumbers: 1,
-      admissionsOpen: 1,
-      scholarshipsOpen: 1,
+      maxUploadMb: 1,
+      maxResearchUploadMb: 1,
     },
   ).lean();
   if (!settings) {
@@ -63,8 +70,8 @@ export async function findPublicSiteSettings(): Promise<PublicSiteSettingsRecord
     },
     mapUrl: settings.mapUrl,
     impactNumbers: settings.impactNumbers.map(({ label, value }) => ({ label, value })),
-    admissionsOpen: settings.admissionsOpen,
-    scholarshipsOpen: settings.scholarshipsOpen,
+    maxUploadMb: toUploadMb(settings.maxUploadMb, DEFAULT_FORM_UPLOAD_MB),
+    maxResearchUploadMb: toUploadMb(settings.maxResearchUploadMb, DEFAULT_RESEARCH_UPLOAD_MB),
   };
 }
 

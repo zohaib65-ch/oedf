@@ -37,3 +37,12 @@ export function fromPakistanDateTime(local: string): Date {
 export function toPakistanDateTime(date: Date): string {
   return new Date(date.getTime() + PAKISTAN_OFFSET_MS).toISOString().slice(0, 16);
 }
+
+/** The start of the current month and of the current year in Pakistan time, for the overview's counts. */
+export function pakistanPeriodStarts(now: Date): { monthStart: Date; yearStart: Date } {
+  const today = toPakistanDay(now);
+  return {
+    monthStart: fromPakistanDateTime(`${today.slice(0, 7)}-01T00:00`),
+    yearStart: fromPakistanDateTime(`${today.slice(0, 4)}-01-01T00:00`),
+  };
+}

@@ -1,6 +1,6 @@
 import { FilterBar, FilterDate, FilterInput, FilterSelect } from "@/components/portal/list-filters";
 import { AWARD_STATUS_LABELS, toOptions } from "@/lib/constants/labels";
-import type { ListAwardsQuery } from "@/lib/validations/application-review";
+import type { ListAwardsQuery } from "@/lib/validations/scholarship-award";
 
 export function AwardsFilter({ query }: { query: ListAwardsQuery }) {
   return (

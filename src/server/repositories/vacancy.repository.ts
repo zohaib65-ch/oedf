@@ -16,6 +16,8 @@ export interface VacancySummary {
   city: string;
   employmentType: (typeof EMPLOYMENT_TYPES)[number];
   deadline: Date;
+  /** The employer, for a vacancy published from an employer's registration; "" for OEDF's own. */
+  employerName: string;
 }
 
 export interface VacancyDetail extends VacancySummary {
@@ -31,6 +33,7 @@ const SUMMARY_FIELDS = {
   city: 1,
   employmentType: 1,
   deadline: 1,
+  employerName: 1,
 } as const;
 
 interface VacancyRow {
@@ -41,6 +44,7 @@ interface VacancyRow {
   city: string;
   employmentType: (typeof EMPLOYMENT_TYPES)[number];
   deadline: Date;
+  employerName?: string | null;
 }
 
 async function loadDepartments(): Promise<Map<string, { name: string; slug: string }>> {
@@ -62,6 +66,7 @@ function toSummary(
     city: vacancy.city,
     employmentType: vacancy.employmentType,
     deadline: vacancy.deadline,
+    employerName: vacancy.employerName ?? "",
   };
 }
 

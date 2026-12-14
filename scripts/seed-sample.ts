@@ -84,7 +84,7 @@ function buildSample(authorId: string, authorName: string): SampleContent {
       {
         slug: "sample-teacher",
         title: "Sample: Teacher",
-        departmentCode: "HR_TEACHER_MANAGEMENT",
+        departmentCode: "ENTERPRISE_JOB_CREATION",
         city: "Vehari",
         employmentType: "FULL_TIME",
         description: SAMPLE_NOTE,
@@ -94,7 +94,7 @@ function buildSample(authorId: string, authorName: string): SampleContent {
       {
         slug: "sample-research-intern",
         title: "Sample: Research intern",
-        departmentCode: "RESEARCH_POLICY",
+        departmentCode: "MENTAL_HEALTH_RESEARCH_COUNSELLING",
         city: "Multan",
         employmentType: "INTERNSHIP",
         description: SAMPLE_NOTE,

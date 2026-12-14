@@ -109,6 +109,18 @@ export async function findDepartmentContact(
     : null;
 }
 
+export async function findDepartmentContactById(id: string): Promise<DepartmentContact | null> {
+  await connectDb();
+  const department = await DepartmentModel.findById(id, { name: 1, notificationEmail: 1 }).lean();
+  return department
+    ? {
+        id: department._id.toString(),
+        name: department.name,
+        notificationEmail: department.notificationEmail,
+      }
+    : null;
+}
+
 /** The code of the office with this ID, or null. Used to decide which files a staff member may open. */
 export async function findDepartmentCodeById(
   id: string,

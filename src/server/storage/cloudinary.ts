@@ -5,6 +5,7 @@ import cloudinaryPackage from "cloudinary";
 
 import { getServerEnv } from "@/env";
 import {
+  formatMegabytes,
   getFileExtension,
   getResourceType,
   MAX_UPLOAD_BYTES,
@@ -58,19 +59,33 @@ function getRootFolder(): string {
   return getServerEnv().CLOUDINARY_FOLDER;
 }
 
-function getPurposePrefix(purpose: UploadPurpose): string {
-  return `${getRootFolder()}/${UPLOAD_RULES[purpose].folder}/`;
+/**
+ * Where an upload goes and how large it may be. Form files go in a subfolder per form
+ * (`submissions/<form key>/`) and use the limit from Settings; everything else uses 5 MB.
+ */
+export interface UploadScope {
+  subfolder?: string;
+  maxBytes?: number;
+}
+
+function getPurposePrefix(purpose: UploadPurpose, subfolder?: string): string {
+  const folder = `${getRootFolder()}/${UPLOAD_RULES[purpose].folder}/`;
+  return subfolder ? `${folder}${subfolder}/` : folder;
 }
 
 /**
  * Signed parameters for one browser upload. The server picks a random public ID, so the browser
  * cannot overwrite or guess another file. Format and size were already checked by the caller.
  */
-export function signUpload(purpose: UploadPurpose, extension: string): UploadPermission {
+export function signUpload(
+  purpose: UploadPurpose,
+  extension: string,
+  scope: UploadScope = {},
+): UploadPermission {
   const sdk = getCloudinary();
   const resourceType = getResourceType(extension);
   // Word files are raw files, and a raw file's public ID keeps its extension.
-  const publicId = `${getPurposePrefix(purpose)}${randomUUID()}${resourceType === "raw" ? `.${extension}` : ""}`;
+  const publicId = `${getPurposePrefix(purpose, scope.subfolder)}${randomUUID()}${resourceType === "raw" ? `.${extension}` : ""}`;
   const allowedFormats = UPLOAD_RULES[purpose].formats.join(",");
   const deliveryType = UPLOAD_RULES[purpose].deliveryType;
   const timestamp = Math.round(Date.now() / 1000);
@@ -137,9 +152,11 @@ function invalidFile(message: string): AppError {
 export async function inspectUpload(
   { publicId, resourceType }: UploadReference,
   purpose: UploadPurpose,
+  scope: UploadScope = {},
 ): Promise<InspectedUpload> {
   const { deliveryType } = UPLOAD_RULES[purpose];
-  if (!publicId.startsWith(getPurposePrefix(purpose))) {
+  const maxBytes = scope.maxBytes ?? MAX_UPLOAD_BYTES;
+  if (!publicId.startsWith(getPurposePrefix(purpose, scope.subfolder))) {
     throw invalidFile("One of the uploaded files is not valid. Please upload it again.");
   }
   const sdk = getCloudinary();
@@ -163,11 +180,11 @@ export async function inspectUpload(
   // A raw file has no format field; its extension is part of the public ID.
   const format = (resource.format ?? getFileExtension(publicId)).toLowerCase();
   const isAllowedFormat = (UPLOAD_RULES[purpose].formats as readonly string[]).includes(format);
-  if (!isAllowedFormat || resource.bytes > MAX_UPLOAD_BYTES) {
+  if (!isAllowedFormat || resource.bytes > maxBytes) {
     await deleteUploads([{ publicId, resourceType, deliveryType }]);
     throw invalidFile(
       isAllowedFormat
-        ? "One of the uploaded files is larger than 5 MB."
+        ? `One of the uploaded files is larger than ${formatMegabytes(maxBytes)}.`
         : "One of the uploaded files is not an accepted type.",
     );
   }

@@ -8,7 +8,7 @@ Prerequisites: Node.js 24+, npm, access to the project's MongoDB Atlas cluster (
 npm install
 cp .env.example .env            # then fill in the empty values
 npm run db:indexes              # create the indexes
-npm run db:seed                 # offices, settings; asks once for the first Super Admin's email and password
+npm run db:seed                 # offices, settings, starting list items; asks once for the first Super Admin's email and password
 npm run db:seed:sample          # optional: labelled sample content so public pages have data
 npm run dev                     # http://localhost:3000
 ```
@@ -70,6 +70,19 @@ The owner connects the GitHub repository to Vercel and pushes; nothing is deploy
 
 **Atlas:** Network Access must allow Vercel's functions. Their addresses change, so this is `0.0.0.0/0` with a long database password, unless the Vercel plan has static outbound IPs. Turn on backups. The production database starts empty except for the offices, settings and Super Admin: `npm run db:reset-for-launch -- --database=oedf` shows what it would remove, and `--confirm` removes it. Run `npm run db:indexes` against each database after a deploy that changes a schema.
 
+**December 2026 change request: once per database, in this order.** The migrations name their database (`--database=`); `db:indexes` and `db:seed` use the database in `MONGODB_URI`, so point it at the same one first. Do production (`oedf`), then staging (`oedf-preview`); `oedf-dev` is done.
+
+1. Take an Atlas backup (snapshot) of the database.
+2. Deploy the release, then straight away run steps 3 to 6 (the old offices' codes stop matching the code until step 3 is done).
+3. `npm run db:rename-departments -- --database=oedf` shows the four renames; add `--confirm` to make them. Each office keeps its id, users, director and notification email. Run this before `db:seed`, or the seed creates the four offices again beside the old ones.
+4. `npm run db:rename-submission-statuses -- --database=oedf` shows how many submissions use the old statuses; add `--confirm` to rename them.
+5. `npm run db:indexes`: drops the old `applicationId` index of `scholarshipAwards` and adds `listItems`, `jobPlacements`, and the `submissionId` indexes of vacancies and institutions.
+6. `npm run db:seed`: adds the starting course, job, business and internship categories to their empty lists. It creates no office after step 3 and changes nothing else.
+7. In the portal, Settings, Offices: enter each office's director name (C9: Prof. Omar Farooq, Sara Hameed, Waqar Ali, Abu Sufiyan, Khansa Anwar; data, never code) and its notification email, where new-submission notices go. An office without one gets no notice.
+8. In Settings, check the upload size limits: every form's files use them.
+9. As Department 01's Director, in Lists, add at least one course and one scholarship category. Until then Student Registration and the scholarship form cannot be sent (F29).
+10. Run the go-live smoke test below.
+
 **DNS** (at the domain's registrar): the apex `A` record and the `www` `CNAME` that Vercel's Domains page shows (usually `A @ 76.76.21.21` and `CNAME www cname.vercel-dns.com`), with the apex redirecting to `www`, and `CNAME staging cname.vercel-dns.com` for the preview. In Vercel, Domains, add `staging.oed-foundation.org` and assign it to the `staging` Git branch, so only that branch uses it; other preview deployments get a per-commit address, where forms fail the same-origin check. For email, the SPF, DKIM and DMARC records the mail provider gives for the sending domain. Vercel issues the HTTPS certificate.
 
 **Cloudinary:** PDF delivery on; no unsigned upload preset; Strict Transformations off on purpose (see architecture.md, "Files").
@@ -81,15 +94,15 @@ The owner connects the GitHub repository to Vercel and pushes; nothing is deploy
 **Go-live smoke test** (after each deploy to production or staging, about 10 minutes). Use an email inbox you can read; on staging, the same steps check the preview setup.
 
 1. `https://<domain>/api/v1/health` answers `ok`, and `curl -I https://<domain>` shows the security headers.
-2. Sign in at `/portal` as the Super Admin. In Settings, check that "Scholarships are open" is on (turn it on for the test if needed, and back off afterwards).
-3. Submit a test scholarship application at `/scholarships/apply`: the name "Smoke Test", your own email, any CNIC, and one small PDF as a document. The page shows a reference such as `OEDF-SCH-2026-000001`. Note it.
-4. The confirmation email with that reference reaches your inbox within a few minutes (check spam too; if it never comes, check `SMTP_URL`, that `EMAIL_FROM` is verified in Brevo, and the domain's SPF and DKIM records from Brevo).
-5. At `/application-status`, enter the reference and your email: the status shows "Submitted".
-6. In the portal, open Applications, find the reference, and open the document: it opens in a new tab through the 5-minute link. The opening is recorded in the `auditLogs` collection.
+2. `/apply` shows one form: choose an office (the Chief Executive Office or one of the four departments). Each office shows its categories: the CEO Office four, Department 01 four, Department 02 five, Department 03 two and Department 04 three.
+3. Open `/apply?office=department-04&category=career` and submit the form as "Smoke Test", with your own email, any valid CNIC, and one small PDF where it asks for a file (attach a CV: Career Counselling & Consultation is not confidential, so the office email names the form). The page shows the Application Tracking Number, such as `OEDF-D4-CAP-2026-000001`. Note it.
+4. The confirmation email with that reference reaches your inbox within a few minutes, and the office's notification email gets the new-submission notice (check spam too; if neither comes, check `SMTP_URL`, that `EMAIL_FROM` is verified in Brevo, and the domain's SPF and DKIM records from Brevo).
+5. At `/application-status`, enter the reference and your email: the status shows "Received".
+6. In the portal, open Submissions, find the reference, and open the file: it opens in a new tab through the 5-minute link. The opening is recorded in the `auditLogs` collection.
 7. Delete the test data:
-   - **Before launch** (no real records yet): `npm run db:reset-for-launch -- --database=oedf` shows what it would remove (only the test application, its file record, the audit entries and the sessions), then add `--confirm`. On staging, use `--database=oedf-preview`. It signs everyone out.
-   - **After launch** (real records exist): do **not** run the reset. Archive the test application in the portal instead; applications are never deleted.
-   - Either way, delete the uploaded PDF in the Cloudinary console, under `oedf/applications` (`oedf-preview/applications` on staging).
+   - **Before launch** (no real records yet): `npm run db:reset-for-launch -- --database=oedf` shows what it would remove (only the test submission, its file record, the counter, the audit entries and the sessions), then add `--confirm`. On staging, use `--database=oedf-preview`. It signs everyone out.
+   - **After launch** (real records exist): do **not** run the reset. Archive the test submission in the portal instead (a Director's action); submissions are never deleted.
+   - Either way, delete the uploaded PDF in the Cloudinary console, under `oedf/submissions/<form key>` (`oedf-preview/submissions/<form key>` on staging).
 
 Apply each monthly Next.js security release.
 

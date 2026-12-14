@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { getServerEnv } from "./src/env";
+import { LEGACY_REDIRECTS } from "./src/lib/constants/redirects";
 import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 // The app refuses to start (and to build) when an environment variable is missing or malformed.
@@ -24,6 +25,9 @@ const nextConfig: NextConfig = {
         }),
       },
     ]);
+  },
+  redirects() {
+    return Promise.resolve(LEGACY_REDIRECTS.map((redirect) => ({ ...redirect, permanent: true })));
   },
   images: {
     remotePatterns: cloudName

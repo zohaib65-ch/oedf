@@ -39,7 +39,7 @@ export default async function ProgramPage({ params }: PageProps<"/portal/program
   const canPublish = hasPermission(staff, "programs:publish");
   const canEdit =
     hasPermission(staff, "programs:write") && (program.status === "DRAFT" || canPublish);
-  const canDelete = canEdit && program.applicationCount === 0;
+  const canDelete = canEdit;
   const institutionName = new Map(
     institutions.map((institution) => [institution.id, institution.name]),
   );
@@ -141,21 +141,6 @@ export default async function ProgramPage({ params }: PageProps<"/portal/program
             <DetailList
               columns={1}
               items={[
-                {
-                  label: "Applications",
-                  value:
-                    program.applicationCount === 0 ? (
-                      "None"
-                    ) : (
-                      <Link
-                        href={`/portal/applications?programId=${program.id}`}
-                        className={linkClass}
-                      >
-                        View {program.applicationCount}{" "}
-                        {program.applicationCount === 1 ? "application" : "applications"}
-                      </Link>
-                    ),
-                },
                 { label: "Created", value: formatDateTime(program.createdAt) },
                 { label: "Last changed", value: formatDateTime(program.updatedAt) },
               ]}

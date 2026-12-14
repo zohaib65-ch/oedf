@@ -42,7 +42,10 @@ export interface SampleContent {
   vacancies: {
     slug: string;
     title: string;
-    departmentCode: "HR_TEACHER_MANAGEMENT" | "INSTITUTIONAL_DEVELOPMENT" | "RESEARCH_POLICY";
+    departmentCode:
+      | "ENTERPRISE_JOB_CREATION"
+      | "VOCATIONAL_TECHNICAL_TRAINING"
+      | "MENTAL_HEALTH_RESEARCH_COUNSELLING";
     city: string;
     employmentType: "FULL_TIME" | "CONTRACT" | "INTERNSHIP";
     description: string;
@@ -168,12 +171,6 @@ export async function ensureSampleContent(sample: SampleContent): Promise<void> 
         upsert: true,
       },
     })),
-  );
-
-  // Applications are open in development, so the forms can be tried.
-  await SiteSettingsModel.updateOne(
-    { key: SITE_SETTINGS_KEY },
-    { $set: { admissionsOpen: true, scholarshipsOpen: true } },
   );
 
   // Impact numbers are only filled in while the list is empty, so numbers entered in the portal are kept.

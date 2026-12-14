@@ -29,7 +29,7 @@ const columns: DataTableColumn<AwardListItem>[] = [
       </Link>
     ),
   },
-  { id: "reference", header: "Application", cell: (award) => award.referenceNumber },
+  { id: "reference", header: "Reference", cell: (award) => award.referenceNumber },
   {
     id: "amount",
     header: "Amount",

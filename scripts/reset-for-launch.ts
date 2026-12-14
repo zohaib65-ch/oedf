@@ -12,9 +12,11 @@ import { MongoClient, type Db } from "mongodb";
 /** Collections emptied completely. */
 const EMPTIED = [
   "applications",
+  "submissions",
   "scholarshipAwards",
   "vacancies",
   "jobApplications",
+  "jobPlacements",
   "programs",
   "institutions",
   "publications",

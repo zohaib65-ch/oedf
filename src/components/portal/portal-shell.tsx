@@ -28,11 +28,11 @@ export async function PortalShell({ children }: { children: ReactNode }) {
             (item) => item.href,
           )}
         />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <Topbar
             user={{ name: staff.name, email: staff.email, roleLabel: getRoleLabel(staff.role) }}
           />
-          <div className="flex-1 space-y-6 p-6">{children}</div>
+          <div className="min-w-0 flex-1 space-y-6 p-4 sm:p-6">{children}</div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

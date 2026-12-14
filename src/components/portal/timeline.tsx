@@ -8,6 +8,8 @@ export interface TimelineItem {
   actorName: string;
   /** For a status change, "Under review → Verified"; left out for a note. */
   change?: string | undefined;
+  /** For a note that records something particular, what it is (for example "Academic review"). */
+  title?: string | undefined;
   text: string;
 }
 
@@ -35,6 +37,7 @@ export function Timeline({
                 <span className="text-muted-foreground">, {formatDateTime(item.at)}</span>
               </p>
               {item.change ? <p className="font-medium">{item.change}</p> : null}
+              {item.title ? <p className="font-medium">{item.title}</p> : null}
               {item.text ? <p className="break-words whitespace-pre-wrap">{item.text}</p> : null}
             </div>
           </li>

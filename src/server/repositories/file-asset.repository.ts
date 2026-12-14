@@ -8,7 +8,7 @@ import { FileAssetModel } from "@/server/db/models/file-asset.model";
 
 /** The kinds of record a file can belong to. The owner decides who may open the file. */
 export const FILE_OWNER_TYPES = {
-  application: "Application",
+  submission: "Submission",
   jobApplication: "JobApplication",
   institution: "Institution",
   publication: "Publication",

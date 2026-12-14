@@ -8,8 +8,10 @@ import {
   CircleHelp,
   FileUser,
   GraduationCap,
+  Handshake,
   Inbox,
   LibraryBig,
+  ListOrdered,
   Megaphone,
   Newspaper,
   School,
@@ -22,6 +24,7 @@ import {
 
 import { DEPARTMENTS } from "@/lib/constants/departments";
 import type { Permission } from "@/lib/constants/permissions";
+import { APPLICATION_STATUS_PATH, APPLY_PATH } from "@/lib/constants/site";
 
 export interface NavLink {
   label: string;
@@ -34,7 +37,7 @@ export interface NavItem extends NavLink {
   children?: readonly NavLink[];
 }
 
-export const APPLY_NOW_LINK: NavLink = { label: "Apply now", href: "/admissions/apply" };
+export const APPLY_NOW_LINK: NavLink = { label: "Apply now", href: APPLY_PATH };
 
 /** The public site's main navigation. Items with `children` open a dropdown (desktop) or accordion (mobile). */
 export const SITE_NAV: readonly NavItem[] = [
@@ -51,38 +54,20 @@ export const SITE_NAV: readonly NavItem[] = [
   },
   { label: "Programs", href: "/programs" },
   {
-    label: "Admissions & Scholarships",
-    href: "/admissions",
+    label: "Apply",
+    href: APPLY_PATH,
     children: [
       {
-        label: "Admissions",
-        icon: GraduationCap,
-        href: "/admissions",
-        description: "Eligibility, required documents, dates and steps.",
-      },
-      {
-        label: "Scholarships",
-        icon: Award,
-        href: "/scholarships",
-        description: "Scholarship types, eligibility and renewal rules.",
-      },
-      {
-        label: "Apply for admission",
+        label: "Apply online",
         icon: FilePen,
-        href: "/admissions/apply",
-        description: "Start your online admission application.",
-      },
-      {
-        label: "Apply for a scholarship",
-        icon: FilePen,
-        href: "/scholarships/apply",
-        description: "Start your online scholarship application.",
+        href: APPLY_PATH,
+        description: "Choose the office you need and fill in its form.",
       },
       {
         label: "Application status",
         icon: ClipboardList,
-        href: "/application-status",
-        description: "Check where your application stands.",
+        href: APPLICATION_STATUS_PATH,
+        description: "Check where your form stands with your reference number.",
       },
     ],
   },
@@ -109,9 +94,8 @@ export const FOOTER_NAV: readonly { title: string; links: readonly NavLink[] }[]
   {
     title: "Apply and support",
     links: [
-      { label: "Admissions", href: "/admissions" },
-      { label: "Scholarships", href: "/scholarships" },
-      { label: "Application status", href: "/application-status" },
+      { label: "Apply online", href: APPLY_PATH },
+      { label: "Application status", href: APPLICATION_STATUS_PATH },
       { label: "Careers", href: "/careers" },
       { label: "FAQs", href: "/faqs" },
       { label: "Contact", href: "/contact" },
@@ -144,16 +128,22 @@ export const PORTAL_NAV: readonly PortalNavLink[] = [
     permission: "dashboard:read",
   },
   {
-    label: "Applications",
-    href: "/portal/applications",
+    label: "Submissions",
+    href: "/portal/submissions",
     icon: ClipboardList,
-    permission: "applications:read",
+    permission: "submissions:read",
   },
   {
     label: "Scholarship awards",
     href: "/portal/scholarship-awards",
     icon: Award,
     permission: "awards:read",
+  },
+  {
+    label: "Lists",
+    href: "/portal/lists",
+    icon: ListOrdered,
+    permission: "lists:manage",
   },
   {
     label: "Programs",
@@ -190,6 +180,12 @@ export const PORTAL_NAV: readonly PortalNavLink[] = [
     href: "/portal/job-applications",
     icon: FileUser,
     permission: "job-applications:read",
+  },
+  {
+    label: "Job placements",
+    href: "/portal/placements",
+    icon: Handshake,
+    permission: "placements:read",
   },
   { label: "News and events", href: "/portal/news", icon: Newspaper, permission: "news:manage" },
   { label: "FAQs", href: "/portal/faqs", icon: CircleHelp, permission: "faqs:manage" },

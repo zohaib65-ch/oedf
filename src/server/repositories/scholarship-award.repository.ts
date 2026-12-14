@@ -3,29 +3,29 @@ import mongoose, { type ClientSession } from "mongoose";
 
 import type { AWARD_PERIODS, AWARD_STATUSES } from "@/lib/constants/enums";
 import { connectDb } from "@/server/db/connection";
-import { ApplicationModel } from "@/server/db/models/application.model";
 import { ScholarshipAwardModel } from "@/server/db/models/scholarship-award.model";
+import { SubmissionModel } from "@/server/db/models/submission.model";
 import { escapeRegExp } from "@/server/lib/escape-regexp";
 
 type AwardStatus = (typeof AWARD_STATUSES)[number];
 type AwardPeriod = (typeof AWARD_PERIODS)[number];
 
 export interface NewAward {
-  applicationId: string;
+  submissionId: string;
   referenceNumber: string;
   studentName: string;
   amountPkr: number;
   period: AwardPeriod;
-  /** Days as YYYY-MM-DD. */
+  /** Days as YYYY-MM-DD; an empty renewal date means none. */
   startDate: string;
-  renewalDate: string | null;
+  renewalDate?: string | undefined;
 }
 
-/** Records the award. It is a record only: the system never makes or tracks payments. */
+/** Records the award, as Active. It is a record only: the system never makes or tracks payments. */
 export async function createAward(award: NewAward, session: ClientSession): Promise<string> {
   const { renewalDate, startDate, ...fields } = award;
   // Mongoose casts the ISO day strings to dates (UTC midnight).
-  const created = await ScholarshipAwardModel.insertMany(
+  const [created] = await ScholarshipAwardModel.insertMany(
     [
       {
         ...fields,
@@ -36,16 +36,21 @@ export async function createAward(award: NewAward, session: ClientSession): Prom
     ],
     { session },
   );
-  const [first] = created;
-  if (!first) {
+  if (!created) {
     throw new Error("The award was not created.");
   }
-  return first._id.toString();
+  return created._id.toString();
+}
+
+/** Whether a submission already has its award (a scholarship approved before, archived and restored). */
+export async function awardExistsFor(submissionId: string): Promise<boolean> {
+  await connectDb();
+  return (await ScholarshipAwardModel.exists({ submissionId })) !== null;
 }
 
 export interface AwardListItem {
   id: string;
-  applicationId: string;
+  submissionId: string;
   referenceNumber: string;
   studentName: string;
   amountPkr: number;
@@ -71,7 +76,7 @@ const toDay = (date: Date) => date.toISOString().slice(0, 10);
 
 function toListItem(award: {
   _id: mongoose.Types.ObjectId;
-  applicationId: mongoose.Types.ObjectId;
+  submissionId: mongoose.Types.ObjectId;
   referenceNumber: string;
   studentName: string;
   amountPkr: number;
@@ -82,7 +87,7 @@ function toListItem(award: {
 }): AwardListItem {
   return {
     id: award._id.toString(),
-    applicationId: award.applicationId.toString(),
+    submissionId: award.submissionId.toString(),
     referenceNumber: award.referenceNumber,
     studentName: award.studentName,
     amountPkr: award.amountPkr,
@@ -94,7 +99,7 @@ function toListItem(award: {
 }
 
 const LIST_FIELDS = {
-  applicationId: 1,
+  submissionId: 1,
   referenceNumber: 1,
   studentName: 1,
   amountPkr: 1,
@@ -193,11 +198,11 @@ export async function addAwardNote(
 }
 
 /**
- * Removes an award for good and marks its application's scholarship as ended, with the reason, in
- * the caller's transaction. Returns false when the award was already gone.
+ * Removes an award for good and notes on its submission that the scholarship ended, with the
+ * reason, in the caller's transaction. Returns false when the award was already gone.
  */
 export async function deleteAward(
-  award: { id: string; applicationId: string },
+  award: { id: string; submissionId: string },
   ended: { reason: string; actor: { id: string; name: string } },
   session: ClientSession,
 ): Promise<boolean> {
@@ -205,20 +210,12 @@ export async function deleteAward(
   if (result.deletedCount !== 1) {
     return false;
   }
-  await ApplicationModel.updateOne(
-    { _id: award.applicationId },
+  await SubmissionModel.updateOne(
+    { _id: award.submissionId },
     {
-      $set: {
-        scholarshipEnded: {
-          reason: ended.reason,
-          endedById: ended.actor.id,
-          endedByName: ended.actor.name,
-          endedAt: new Date(),
-        },
-      },
       $push: {
         notes: {
-          authorId: ended.actor.id,
+          authorId: new mongoose.Types.ObjectId(ended.actor.id),
           authorName: ended.actor.name,
           body: `Scholarship award deleted and the scholarship ended. Reason sent to the student: ${ended.reason}`,
         },

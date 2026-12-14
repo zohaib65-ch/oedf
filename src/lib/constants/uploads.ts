@@ -1,8 +1,8 @@
 import type { FILE_PURPOSES } from "@/lib/constants/enums";
 
-/** Files an applicant or candidate may upload. */
+/** Files a visitor may upload: answers to a public form, and a candidate's CV. */
 const PUBLIC_UPLOAD_PURPOSES = [
-  "APPLICATION_DOCUMENT",
+  "SUBMISSION_FILE",
   "CV",
 ] as const satisfies readonly (typeof FILE_PURPOSES)[number][];
 
@@ -26,14 +26,41 @@ export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
  */
 export type DeliveryType = "authenticated" | "upload";
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const BYTES_PER_MB = 1024 * 1024;
+
+/** The size limit of every upload except form files, whose limit is set in Settings. */
+export const MAX_UPLOAD_BYTES = 5 * BYTES_PER_MB;
+
+/**
+ * The form-file limits in Settings, at most 20 MB each: one for most form files (5 MB until the
+ * Super Admin changes it) and one for research manuscripts and books (10 MB until changed).
+ */
+export const DEFAULT_FORM_UPLOAD_MB = 5;
+export const DEFAULT_RESEARCH_UPLOAD_MB = 10;
+export const MAX_FORM_UPLOAD_MB = 20;
+
+/** Which Settings limit a form's upload field uses. */
+export type UploadSizeLimit = "form" | "research";
+
+/** Both form-file limits, in bytes. */
+export type UploadLimits = Record<UploadSizeLimit, number>;
+
+export function megabytesToBytes(megabytes: number): number {
+  return megabytes * BYTES_PER_MB;
+}
+
+/** "5 MB", for messages about a size limit. */
+export function formatMegabytes(bytes: number): string {
+  return `${String(Math.round((bytes / BYTES_PER_MB) * 10) / 10)} MB`;
+}
 
 /** The formats, folder and delivery for each purpose. Checked before signing and again after the upload. */
 export const UPLOAD_RULES = {
-  APPLICATION_DOCUMENT: {
-    formats: ["pdf", "jpg", "jpeg", "png"],
-    label: "PDF, JPG or PNG",
-    folder: "applications",
+  // Each form's files go in their own folder, `submissions/<form key>/`. A field narrows the formats.
+  SUBMISSION_FILE: {
+    formats: ["pdf", "jpg", "jpeg", "png", "doc", "docx"],
+    label: "PDF, JPG, PNG, DOC or DOCX",
+    folder: "submissions",
     deliveryType: "authenticated",
   },
   CV: {
@@ -69,9 +96,11 @@ export const RESOURCE_TYPES = ["image", "raw"] as const;
 
 export type UploadResourceType = (typeof RESOURCE_TYPES)[number];
 
+const RAW_FORMATS: ReadonlySet<string> = new Set(["doc", "docx"]);
+
 /** Cloudinary stores a Word file as a raw file and PDFs and pictures as images. */
 export function getResourceType(format: string): UploadResourceType {
-  return format === "docx" ? "raw" : "image";
+  return RAW_FORMATS.has(format) ? "raw" : "image";
 }
 
 /** The lower-case extension of a file name, or an empty string. */

@@ -32,7 +32,7 @@ export default async function AwardPage({ params }: PageProps<"/portal/scholarsh
     <>
       <PageHeader
         title={award.studentName}
-        description={`Scholarship award for application ${award.referenceNumber}.`}
+        description={`Scholarship award for submission ${award.referenceNumber}.`}
         actions={
           canDelete ? (
             <DeleteAwardButton awardId={award.id} studentName={award.studentName} />
@@ -41,10 +41,10 @@ export default async function AwardPage({ params }: PageProps<"/portal/scholarsh
       />
       <p>
         <Link
-          href={`/portal/applications/${award.applicationId}`}
+          href={`/portal/submissions/${award.submissionId}`}
           className="font-semibold text-navy underline underline-offset-2"
         >
-          Open application {award.referenceNumber}
+          Open submission {award.referenceNumber}
         </Link>
       </p>
       <div className="grid gap-6 xl:grid-cols-3">

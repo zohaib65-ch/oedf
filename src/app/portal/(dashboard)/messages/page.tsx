@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { MessagesFilter } from "@/features/message-inbox/messages-filter";
 import { MessagesTable } from "@/features/message-inbox/messages-table";
 import { hasPermission } from "@/lib/constants/permissions";
@@ -31,7 +31,6 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
   const officeName = new Map(departments.map((department) => [department.id, department.name]));
   const isAllOffices = access.staff.role === "SUPER_ADMIN" || access.staff.role === "CEO_OFFICE";
   const params = { q: query.q, status: query.status, subject: query.subject };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
@@ -67,11 +66,11 @@ export default async function MessagesPage({ searchParams }: PageProps<"/portal/
           sorting={{ basePath: BASE_PATH, sort: query.sort, params }}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

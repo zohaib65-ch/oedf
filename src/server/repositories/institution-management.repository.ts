@@ -246,6 +246,22 @@ export async function createInstitution(slug: string, fields: InstitutionFields)
   return created._id.toString();
 }
 
+/** Saves an institution created from an application, in the caller's transaction. */
+export async function createSubmittedInstitution(
+  slug: string,
+  fields: Omit<InstitutionFields, "image"> & { submissionId: string },
+  session: ClientSession,
+): Promise<string> {
+  const [created] = await InstitutionModel.insertMany(
+    [{ ...fields, slug, submissionId: new mongoose.Types.ObjectId(fields.submissionId) }],
+    { session },
+  );
+  if (!created) {
+    throw new Error("The institution was not created.");
+  }
+  return created._id.toString();
+}
+
 /**
  * Saves the fields while the institution is still public or not, as the caller saw it, so a
  * change of visibility by someone else is never overwritten. Returns false otherwise.

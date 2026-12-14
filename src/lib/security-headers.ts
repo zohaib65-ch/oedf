@@ -51,7 +51,7 @@ export function buildSecurityHeaders(
     {
       key: "Permissions-Policy",
       value:
-        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), interest-cohort=()",
+        "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=(), interest-cohort=()",
     },
     // For browsers that predate `frame-ancestors`.
     { key: "X-Frame-Options", value: "DENY" },

@@ -12,7 +12,7 @@ import {
 
 export const ABOUT_STORY = [
   "Omar Education Development Foundation is a non-profit foundation working to widen access to education in Pakistan.",
-  "The foundation brings together four departments. Admissions and Scholarships supports learners, Human Resources and Teacher Management recruits for its institutions, Institutional Development and Management oversees partner schools and training centers, and the Research and Policy Institute publishes evidence to guide decisions.",
+  "The foundation brings together four departments. Educational Workforce, Scholarship & Admission supports learners and teachers; Enterprise, Business & Job Creation creates jobs and supports enterprise; Vocational Skills and Technical Training runs training with partner institutions; and Mental Health, Research & Career Counselling offers counselling and publishes evidence to guide decisions.",
 ] as const;
 
 export const MISSION =

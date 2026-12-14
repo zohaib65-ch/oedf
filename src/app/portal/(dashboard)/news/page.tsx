@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { NewsFilter } from "@/features/news-management/news-filter";
 import { NewsTable } from "@/features/news-management/news-table";
@@ -26,7 +26,6 @@ export default async function NewsPage({ searchParams }: PageProps<"/portal/news
   const query = listNewsQuerySchema.parse(await searchParams);
   const { items, total } = await getNewsForStaff(query);
   const params = { q: query.q, status: query.status, type: query.type };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
@@ -55,11 +54,11 @@ export default async function NewsPage({ searchParams }: PageProps<"/portal/news
       ) : (
         <NewsTable posts={items} sorting={{ basePath: BASE_PATH, sort: query.sort, params }} />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

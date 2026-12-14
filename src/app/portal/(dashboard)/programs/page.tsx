@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ForbiddenView } from "@/components/portal/forbidden-view";
 import { PageHeader } from "@/components/portal/page-header";
+import { PortalPagination } from "@/components/portal/portal-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { ProgramsFilter } from "@/features/program-management/programs-filter";
 import { ProgramsTable } from "@/features/program-management/programs-table";
@@ -27,13 +27,12 @@ export default async function ProgramsPage({ searchParams }: PageProps<"/portal/
   const query = listProgramsQuerySchema.parse(await searchParams);
   const { items, total } = await getProgramsForStaff(query);
   const params = { q: query.q, status: query.status, category: query.category };
-  const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
     <>
       <PageHeader
         title="Programs"
-        description="Programs on the public site. Published programs that accept applications appear in the admission form."
+        description="Programs on the public site. Published programs appear on the public site; those that accept applications link to the Apply page."
         actions={
           hasPermission(access.staff, "programs:write") ? (
             <Button asChild>
@@ -63,11 +62,11 @@ export default async function ProgramsPage({ searchParams }: PageProps<"/portal/
           canPublish={hasPermission(access.staff, "programs:publish")}
         />
       )}
-      <Pagination
+      <PortalPagination
         page={query.page}
-        pageCount={pageCount}
+        pageSize={query.pageSize}
+        total={total}
         getHref={(page) => buildHref(BASE_PATH, { ...params, sort: query.sort, page })}
-        className="mt-4"
       />
     </>
   );

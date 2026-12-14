@@ -33,7 +33,7 @@ export async function VacancyDetail({ params }: { params: Promise<{ slug: string
         ])}
       />
       <PageHero
-        eyebrow={vacancy.departmentName}
+        eyebrow={vacancy.employerName || vacancy.departmentName}
         title={vacancy.title}
         description={isClosed ? "This vacancy is closed." : undefined}
       />
@@ -44,6 +44,7 @@ export async function VacancyDetail({ params }: { params: Promise<{ slug: string
           <FactsCard
             title="Vacancy details"
             facts={[
+              ...(vacancy.employerName ? [{ label: "Employer", value: vacancy.employerName }] : []),
               { label: "Department", value: vacancy.departmentName },
               { label: "City", value: vacancy.city },
               { label: "Type", value: EMPLOYMENT_TYPE_LABELS[vacancy.employmentType] },

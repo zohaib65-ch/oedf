@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/shared/container";
 import { CtaButton } from "@/components/shared/cta-button";
 import { HERO, HERO_MINI_CARDS } from "@/content/home";
+import { APPLY_PATH } from "@/lib/constants/site";
 
 /** The home page hero: mission, two buttons and three quick links. */
 export function HeroSection() {
@@ -18,8 +19,8 @@ export function HeroSection() {
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-300">{HERO.description}</p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <CtaButton href="/admissions" size="lg">
-              Apply for admission or scholarship
+            <CtaButton href={APPLY_PATH} size="lg">
+              Apply online
             </CtaButton>
             <CtaButton href="/programs" variant="light" size="lg">
               Explore programs

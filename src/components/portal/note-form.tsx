@@ -12,7 +12,7 @@ import { toastApiError } from "@/lib/api/use-api-action";
 import { noteInputSchema } from "@/lib/validations/common";
 
 interface NoteFormProps {
-  /** The API path that takes the note, for example `/applications/{id}/notes`. */
+  /** The API path that takes the note, for example `/submissions/{id}/notes`. */
   endpoint: string;
   label: string;
   placeholder: string;

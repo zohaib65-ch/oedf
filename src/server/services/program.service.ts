@@ -4,10 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/constants/cache-tags";
 import type { ProgramFilters } from "@/lib/validations/list-params";
 import {
-  type ApplicationProgramOption,
   findPublishedProgramBySlug,
-  listProgramOptions,
-  listProgramsAcceptingApplications,
   listPublishedPrograms,
   type ProgramDetail,
   type ProgramSummary,
@@ -39,17 +36,4 @@ export async function getProgram(slug: string): Promise<PublicProgramDetail | nu
   cacheLife("hours");
   const program = await findPublishedProgramBySlug(slug);
   return program ? { ...program, image: toPublicImage(program.image, 1600) } : null;
-}
-
-/** Programs the application form offers: published and accepting applications. */
-export async function getApplicationPrograms(): Promise<ApplicationProgramOption[]> {
-  "use cache";
-  cacheTag(CACHE_TAGS.programs);
-  cacheLife("hours");
-  return listProgramsAcceptingApplications();
-}
-
-/** Every program for a staff filter. Staff data is never cached. */
-export function getProgramOptions(): Promise<{ id: string; title: string }[]> {
-  return listProgramOptions();
 }
