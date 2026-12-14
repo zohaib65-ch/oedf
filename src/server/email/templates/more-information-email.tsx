@@ -31,9 +31,10 @@ export function MoreInformationEmail({
       </Text>
       <Text style={{ ...textStyle, whiteSpace: "pre-wrap" }}>{message}</Text>
       <Text style={textStyle}>
-        Reply to this email, or contact us, quoting your reference number.
+        You can upload the files on the status page with your reference number and this email
+        address, or reply to this email quoting your reference number.
       </Text>
-      <EmailButton href={absoluteUrl(APPLICATION_STATUS_PATH)}>Check your status</EmailButton>
+      <EmailButton href={absoluteUrl(APPLICATION_STATUS_PATH)}>Upload your documents</EmailButton>
     </EmailLayout>
   );
 }

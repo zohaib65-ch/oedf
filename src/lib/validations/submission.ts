@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { MEETING_TYPES, SUBMISSION_NOTE_KINDS, SUBMISSION_STATUSES } from "@/lib/constants/enums";
+import { MAX_REQUESTED_DOCUMENTS } from "@/lib/constants/uploads";
 import {
   emailText,
   filterDate,
@@ -10,6 +11,7 @@ import {
   objectIdText,
   sortParam,
   spamProtectionShape,
+  uploadedFileSchema,
 } from "@/lib/validations/common";
 import { awardTermsSchema } from "@/lib/validations/scholarship-award";
 
@@ -40,6 +42,16 @@ export const statusLookupSchema = z.object({
 });
 
 export type StatusLookupInput = z.infer<typeof statusLookupSchema>;
+
+/** The files the office asked for, sent from the status page with the same reference and email. */
+export const requestedDocumentsSchema = statusLookupSchema.extend({
+  files: z
+    .array(uploadedFileSchema)
+    .min(1, "Upload at least one file")
+    .max(MAX_REQUESTED_DOCUMENTS, `Upload at most ${String(MAX_REQUESTED_DOCUMENTS)} files`),
+});
+
+export type RequestedDocumentsInput = z.infer<typeof requestedDocumentsSchema>;
 
 /**
  * The one answer to an appeal's reference check that fails, whether the number does not exist or

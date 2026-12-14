@@ -6,6 +6,7 @@ import {
   formatMegabytes,
   getFileExtension,
   MAX_UPLOAD_BYTES,
+  REQUESTED_DOCUMENTS_FIELD_KEY,
   UPLOAD_RULES,
 } from "@/lib/constants/uploads";
 import type { UploadPermission, UploadRequest } from "@/lib/validations/upload";
@@ -33,13 +34,17 @@ async function scopeFor({
   if (!formKey || !definition) {
     throw invalid("formKey", "This form could not be found.");
   }
+  const limits = await getUploadLimits();
+  // The files asked for on Documents Required go in the same folder, with the usual limit.
+  if (fieldKey === REQUESTED_DOCUMENTS_FIELD_KEY) {
+    return { subfolder: formKey, maxBytes: limits.form };
+  }
   const field = listFormFields(definition).find(
     (placed) => placed.field.key === fieldKey && placed.field.type === "file",
   )?.field;
   if (field?.type !== "file") {
     throw invalid("fieldKey", "This upload field could not be found.");
   }
-  const limits = await getUploadLimits();
   return { subfolder: formKey, maxBytes: limits[field.sizeLimit ?? "form"] };
 }
 

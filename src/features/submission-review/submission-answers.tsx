@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { FieldDefinition, FormDefinition } from "@/features/forms/form-definition";
 import { sectionsForChoice } from "@/features/forms/form-fields";
 import { describeAnswer, googleMapsUrl } from "@/features/forms/form-labels";
+import { REQUESTED_DOCUMENTS_FIELD_KEY } from "@/lib/constants/uploads";
 import { formatBytes } from "@/lib/format";
 import type {
   SubmissionDetail,
@@ -103,6 +104,9 @@ export function SubmissionAnswers({ submission, definition }: SubmissionAnswersP
       </Card>
     );
   }
+  const requested = submission.files.filter(
+    (file) => file.fieldKey === REQUESTED_DOCUMENTS_FIELD_KEY,
+  );
   return (
     <>
       {sectionsForChoice(definition, submission.choice ?? undefined).map((section) => (
@@ -120,6 +124,19 @@ export function SubmissionAnswers({ submission, definition }: SubmissionAnswersP
           </CardContent>
         </Card>
       ))}
+      {requested.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Requested documents</CardTitle>
+            <CardDescription>
+              Uploaded by the applicant on the status page after documents were requested.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FileList files={requested} label="Requested document" />
+          </CardContent>
+        </Card>
+      ) : null}
     </>
   );
 }

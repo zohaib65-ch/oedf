@@ -11,6 +11,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/text-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FieldGroup } from "@/components/ui/field";
+import { RequestedDocumentsForm } from "@/features/application-status/requested-documents-form";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
 import { apiPost } from "@/lib/api/client";
 import {
@@ -31,6 +32,9 @@ export function StatusChecker() {
     defaultValues: { referenceNumber: "", email: "", faxNumber: "" },
   });
   const [result, setResult] = useState<PublicSubmissionStatus | undefined>();
+  // The reference number and email the result was found with, for sending requested documents.
+  const [owner, setOwner] = useState<{ referenceNumber: string; email: string } | undefined>();
+  const [isSent, setIsSent] = useState(false);
   const [formError, setFormError] = useState<string | undefined>();
   const [focusKey, setFocusKey] = useState(0);
 
@@ -38,8 +42,10 @@ export function StatusChecker() {
     async (values) => {
       setFormError(undefined);
       setResult(undefined);
+      setIsSent(false);
       try {
         setResult(await apiPost<PublicSubmissionStatus>("/submissions/status-lookup", values));
+        setOwner({ referenceNumber: values.referenceNumber, email: values.email });
       } catch (error: unknown) {
         setFormError(applyApiErrors(error, form.setError, KNOWN_FIELDS));
         setFocusKey((key) => key + 1);
@@ -105,7 +111,25 @@ export function StatusChecker() {
                 <p className="mt-1 whitespace-pre-line text-foreground">{result.message}</p>
               </div>
             ) : null}
+            {isSent ? (
+              <Alert className="mt-4" role="status">
+                <AlertDescription>
+                  Thank you. Your documents were sent, and the office will review them.
+                </AlertDescription>
+              </Alert>
+            ) : null}
           </div>
+          {result.status === "DOCUMENTS_REQUIRED" && owner ? (
+            <RequestedDocumentsForm
+              owner={owner}
+              formKey={result.formKey}
+              maxBytes={result.uploadMaxBytes}
+              onSent={(status) => {
+                setResult(status);
+                setIsSent(true);
+              }}
+            />
+          ) : null}
         </section>
       ) : null}
     </div>

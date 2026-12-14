@@ -28,6 +28,13 @@ export type DeliveryType = "authenticated" | "upload";
 
 const BYTES_PER_MB = 1024 * 1024;
 
+/**
+ * The files an applicant sends from the status page while documents are required. They are kept on
+ * the submission under this key, apart from the form's own upload fields.
+ */
+export const REQUESTED_DOCUMENTS_FIELD_KEY = "requestedDocuments";
+export const MAX_REQUESTED_DOCUMENTS = 10;
+
 /** The size limit of every upload except form files, whose limit is set in Settings. */
 export const MAX_UPLOAD_BYTES = 5 * BYTES_PER_MB;
 

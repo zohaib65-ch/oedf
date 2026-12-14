@@ -13,7 +13,7 @@ import { findFormDefinition } from "@/features/forms/form-registry";
 import type { SubmissionAnswers, SubmissionPayload } from "@/features/forms/submission-schema";
 import { DEPARTMENT_REFERENCE_CODES, OFFICE_APPLY_KEYS } from "@/lib/constants/departments";
 import { publicSubmissionStatus, type SubmissionStatus } from "@/lib/constants/submission-workflow";
-import type { UploadLimits } from "@/lib/constants/uploads";
+import { REQUESTED_DOCUMENTS_FIELD_KEY, type UploadLimits } from "@/lib/constants/uploads";
 import {
   internationalMobileText,
   pakistanMobileText,
@@ -23,11 +23,13 @@ import {
 import {
   REFERENCE_CHECK_FAILED,
   type ReferenceCheckInput,
+  type RequestedDocumentsInput,
   type StatusLookupInput,
 } from "@/lib/validations/submission";
 import { newId } from "@/server/db/object-id";
 import { withTransaction } from "@/server/db/transaction";
 import { sendEmail } from "@/server/email/send-email";
+import { DocumentsReceivedEmail } from "@/server/email/templates/documents-received-email";
 import { NewSubmissionEmail } from "@/server/email/templates/new-submission-email";
 import { SubmissionReceivedEmail } from "@/server/email/templates/submission-received-email";
 import { AppError } from "@/server/http/errors";
@@ -41,6 +43,7 @@ import {
 } from "@/server/repositories/department.repository";
 import { createFileAssets, FILE_OWNER_TYPES } from "@/server/repositories/file-asset.repository";
 import {
+  addRequestedDocuments,
   createSubmission,
   findSubmissionByReference,
   findSubmissionForLookup,
@@ -400,6 +403,10 @@ export async function submitForm(
 
 export interface PublicSubmissionStatus {
   status: SubmissionStatus;
+  /** The form, for uploading the files asked for while documents are required. */
+  formKey: string;
+  /** The size limit of those files, in bytes. */
+  uploadMaxBytes: number;
   label: string;
   nextStep: string;
   formTitle: string;
@@ -411,20 +418,101 @@ export interface PublicSubmissionStatus {
  * The status and next step of a submission, found by reference number and email. A mismatch of
  * either gives the same answer, and nothing about the applicant is returned.
  */
-export async function lookupSubmissionStatus({
-  referenceNumber,
-  email,
-}: StatusLookupInput): Promise<PublicSubmissionStatus> {
+/** The submission found by reference number and email; a mismatch of either is the same "not found". */
+async function findOwnSubmission({ referenceNumber, email }: StatusLookupInput) {
   const submission = await findSubmissionForLookup(referenceNumber);
   if (!submission?.email || submission.email !== email) {
     throw new AppError("NOT_FOUND", LOOKUP_NOT_FOUND);
   }
+  return submission;
+}
+
+async function toPublicStatus(
+  submission: Awaited<ReturnType<typeof findOwnSubmission>>,
+): Promise<PublicSubmissionStatus> {
   const { label, nextStep } = publicSubmissionStatus(submission.status);
+  const limits = await getUploadLimits();
   return {
     status: submission.status,
+    formKey: submission.formKey,
+    uploadMaxBytes: limits.form,
     label,
     nextStep,
     formTitle: findFormDefinition(submission.formKey)?.title ?? "Submission",
     message: submission.infoRequest,
   };
+}
+
+/**
+ * The status and next step of a submission, found by reference number and email. A mismatch of
+ * either gives the same answer, and nothing about the applicant is returned.
+ */
+export async function lookupSubmissionStatus(
+  input: StatusLookupInput,
+): Promise<PublicSubmissionStatus> {
+  return toPublicStatus(await findOwnSubmission(input));
+}
+
+const NOT_ASKING_FOR_DOCUMENTS = "This submission is not asking for documents right now.";
+
+/**
+ * Saves the files the office asked for, sent by the applicant from the status page, and moves the
+ * submission back to Under Review with a line in its history. The office is emailed.
+ */
+export async function submitRequestedDocuments(
+  input: RequestedDocumentsInput,
+): Promise<PublicSubmissionStatus> {
+  const submission = await findOwnSubmission(input);
+  if (submission.status !== "DOCUMENTS_REQUIRED") {
+    throw new AppError("CONFLICT", NOT_ASKING_FOR_DOCUMENTS);
+  }
+  const limits = await getUploadLimits();
+  const verified = await verifyUploads(
+    input.files.map((file, index) => ({
+      field: `files.${String(index)}`,
+      file,
+      maxBytes: limits.form,
+    })),
+    "SUBMISSION_FILE",
+    { subfolder: submission.formKey, maxBytes: limits.form },
+  );
+  const files = verified.map((upload) => ({ upload, id: newId() }));
+  await withTransaction(async (session) => {
+    await createFileAssets(
+      files.map(({ upload, id }) => ({
+        id,
+        publicId: upload.file.publicId,
+        resourceType: upload.file.resourceType,
+        format: upload.format,
+        bytes: upload.bytes,
+        originalName: upload.file.originalName,
+        purpose: "SUBMISSION_FILE",
+        ownerType: FILE_OWNER_TYPES.submission,
+        ownerId: submission.id,
+      })),
+      session,
+    );
+    const isUpdated = await addRequestedDocuments(
+      submission.id,
+      files.map(({ id }) => ({ fieldKey: REQUESTED_DOCUMENTS_FIELD_KEY, fileId: id })),
+      session,
+    );
+    if (!isUpdated) {
+      throw new AppError("CONFLICT", NOT_ASKING_FOR_DOCUMENTS);
+    }
+  });
+  await markUploadsConfirmed(verified.map(({ file }) => file));
+  const office = await findDepartmentContactById(submission.departmentId);
+  if (office?.notificationEmail) {
+    await sendEmail({
+      to: office.notificationEmail,
+      subject: `Requested documents received (${input.referenceNumber})`,
+      template: DocumentsReceivedEmail({
+        officeName: office.name,
+        referenceNumber: input.referenceNumber,
+        submissionId: submission.id,
+      }),
+    });
+  }
+  return toPublicStatus({ ...submission, status: "UNDER_REVIEW", infoRequest: null });
 }

@@ -30,6 +30,11 @@ import { withTransaction } from "@/server/db/transaction";
 import { sendEmail } from "@/server/email/send-email";
 import { MeetingConfirmedEmail } from "@/server/email/templates/meeting-confirmed-email";
 import { MoreInformationEmail } from "@/server/email/templates/more-information-email";
+import {
+  STATUS_UPDATE_EMAIL_STATUSES,
+  StatusUpdateEmail,
+  statusUpdateSubject,
+} from "@/server/email/templates/status-update-email";
 import { AppError } from "@/server/http/errors";
 import { endOfPakistanDay, fromPakistanDateTime, toDayRange } from "@/server/lib/day-range";
 import { findDepartmentContactById } from "@/server/repositories/department.repository";
@@ -269,6 +274,32 @@ async function emailMeeting(
   });
 }
 
+/**
+ * Emails the applicant their submission's new status. Staff's reason stays internal. Without an
+ * email, staff tell them another way.
+ */
+async function emailStatusUpdate(
+  submission: SubmissionDetail,
+  status: SubmissionStatus,
+): Promise<void> {
+  const emailStatus = STATUS_UPDATE_EMAIL_STATUSES.find((candidate) => candidate === status);
+  if (!submission.applicant.email || !emailStatus) {
+    return;
+  }
+  const office = await findDepartmentContactById(submission.departmentId);
+  await sendEmail({
+    to: submission.applicant.email,
+    subject: statusUpdateSubject(emailStatus, submission.referenceNumber),
+    ...(office?.notificationEmail ? { replyTo: office.notificationEmail } : {}),
+    template: StatusUpdateEmail({
+      applicantName: submission.applicant.name,
+      officeName: office?.name ?? "The office",
+      referenceNumber: submission.referenceNumber,
+      status: emailStatus,
+    }),
+  });
+}
+
 /** The co-authors' names, one per line or separated by commas or semicolons. */
 function splitNames(value: unknown): string[] {
   return typeof value === "string"
@@ -333,7 +364,7 @@ async function readAward(
 
 /**
  * Moves a submission along its status flow and records who, when and why in its history and the
- * audit log. Asking for documents emails the applicant the message; approving a scholarship records
+ * audit log, and emails the applicant the new status. Asking for documents emails the message; approving a scholarship records
  * its award; publishing a research submission makes its Publication.
  */
 export async function changeSubmissionStatus(
@@ -403,6 +434,8 @@ export async function changeSubmissionStatus(
   }
   if (meeting) {
     await emailMeeting(submission, meeting);
+  } else {
+    await emailStatusUpdate(submission, input.status);
   }
   return getSubmissionDetail(staff, id);
 }

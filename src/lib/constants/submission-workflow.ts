@@ -108,7 +108,7 @@ const PUBLIC_NEXT_STEPS = {
   SUBMITTED: "We have received your submission. The office will start reviewing it soon.",
   UNDER_REVIEW: "The office is reviewing your submission. We will contact you if we need anything.",
   DOCUMENTS_REQUIRED:
-    "The office needs documents or information from you. Please see the message below.",
+    "The office needs documents or information from you. Please see the message below and upload the files here.",
   VERIFIED: "Your details and documents have been checked. The office will decide soon.",
   APPROVED: "Your submission was approved. The office will contact you about the next steps.",
   REJECTED:

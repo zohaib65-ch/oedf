@@ -55,6 +55,8 @@ export async function createSubmission(data: NewSubmission, session: ClientSessi
 
 /** What the public status page may see: never the applicant's details. */
 export interface SubmissionLookupRecord {
+  id: string;
+  departmentId: string;
   formKey: string;
   status: SubmissionStatus;
   /** The applicant's email as saved, used only to check the lookup. Empty when none was given. */
@@ -69,12 +71,14 @@ export async function findSubmissionForLookup(
   await connectDb();
   const submission = await SubmissionModel.findOne(
     { referenceNumber },
-    { formKey: 1, status: 1, "applicant.email": 1, infoRequest: 1 },
+    { departmentId: 1, formKey: 1, status: 1, "applicant.email": 1, infoRequest: 1 },
   ).lean();
   if (!submission) {
     return null;
   }
   return {
+    id: submission._id.toString(),
+    departmentId: submission.departmentId.toString(),
     formKey: submission.formKey,
     status: submission.status,
     email: submission.applicant.email,
@@ -442,6 +446,44 @@ export async function changeSubmissionStatus(
           reason: change.reason,
           actorId,
           actorName: change.actor.name,
+        },
+      },
+    },
+    { session },
+  );
+  return result.modifiedCount === 1;
+}
+
+/** The applicant's name in the history, for a move they made themselves from the status page. */
+const APPLICANT_ACTOR_NAME = "Applicant";
+
+/**
+ * Adds the files the applicant sent while documents were required and moves the submission back to
+ * Under Review, with a line in its history. Returns false when it is no longer asking for documents.
+ */
+export async function addRequestedDocuments(
+  id: string,
+  files: readonly { fieldKey: string; fileId: string }[],
+  session: ClientSession,
+): Promise<boolean> {
+  await connectDb();
+  const count = String(files.length);
+  const result = await SubmissionModel.updateOne(
+    { _id: id, status: "DOCUMENTS_REQUIRED" },
+    {
+      $set: { status: "UNDER_REVIEW" },
+      $push: {
+        files: mongoose.trusted({
+          $each: files.map((file) => ({
+            fieldKey: file.fieldKey,
+            fileId: toObjectId(file.fileId),
+          })),
+        }),
+        statusHistory: {
+          from: "DOCUMENTS_REQUIRED",
+          to: "UNDER_REVIEW",
+          reason: `The applicant uploaded ${count} requested ${files.length === 1 ? "file" : "files"} on the status page.`,
+          actorName: APPLICANT_ACTOR_NAME,
         },
       },
     },
