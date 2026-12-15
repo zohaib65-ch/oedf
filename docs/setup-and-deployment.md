@@ -89,6 +89,8 @@ The owner connects the GitHub repository to Vercel and pushes; nothing is deploy
 
 **Cron:** `vercel.json` runs `/api/v1/internal/cleanup-uploads` daily at 02:00 Pakistan time; it removes uploads never saved with a form.
 
+**Visitor IP** (rate limits, sign-in limit, audit log): on Vercel it comes from `x-vercel-forwarded-for`, which only Vercel sets. On any other host the reverse proxy must set `X-Real-IP` to the connecting address (Nginx: `proxy_set_header X-Real-IP $remote_addr;`); without it every visitor shares one rate-limit bucket. `X-Forwarded-For` is never trusted, because a visitor can fill it in (`src/server/security/client-ip.ts`).
+
 **Security headers** come from `src/lib/security-headers.ts` (see architecture.md). After a deploy, `curl -I https://www.oed-foundation.org` shows them.
 
 **Go-live smoke test** (after each deploy to production or staging, about 10 minutes). Use an email inbox you can read; on staging, the same steps check the preview setup.

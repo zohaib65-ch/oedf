@@ -14,7 +14,7 @@ import { connectDb } from "@/server/db/connection";
 import { sendEmail } from "@/server/email/send-email";
 import { PasswordLinkEmail } from "@/server/email/templates/password-link-email";
 import { createAuditEntry } from "@/server/repositories/audit-log.repository";
-import { getClientIp } from "@/server/security/client-ip";
+import { getClientIp, getClientIpHeaders } from "@/server/security/client-ip";
 
 // The four staff roles from src/lib/constants/enums.ts. Only Super Admin gets the plugin's admin rights.
 const accessControl = createAccessControl(defaultStatements);
@@ -134,6 +134,8 @@ async function createAuth() {
       },
     },
     advanced: {
+      // Only the header the host sets, never the visitor's own `x-forwarded-for` (see client-ip.ts).
+      ipAddress: { ipAddressHeaders: getClientIpHeaders() },
       useSecureCookies: isProduction,
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", secure: isProduction },
     },
