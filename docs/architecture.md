@@ -107,7 +107,7 @@ src/
 ## Public forms and security
 
 - **Layers for a form:** the browser validates with the same Zod schema as the API (`src/lib/validations/`), sends JSON through `src/lib/api/client.ts`, and shows server field errors next to the fields. The route handler parses the body, runs the guard, then calls one service function.
-- **Guard** (`src/server/security/public-form-guard.ts`): honeypot first, then a per-IP fixed-window rate limit stored in `rateLimits` (the IP only as a hash, a TTL index removes old buckets). No CAPTCHA and no keys (D51).
+- **Guard** (`src/server/security/public-form-guard.ts`): honeypot first, then a per-IP fixed-window rate limit stored in `rateLimits` (the IP only as a hash, a TTL index removes old buckets). The status lookup, requested documents and appeal reference check also limit each reference number, email and phone to 20 tries an hour whatever the IP, so guessing cannot be spread across IPs. No CAPTCHA and no keys (D51).
 - **Email** (`src/server/email/`): Nodemailer plus React Email templates. Sending never throws into the caller.
 - **Forms** (`src/components/forms/`): fields built on shadcn `Field` with the description and error linked by `aria-describedby`, an error summary that takes focus and links to each field (react-hook-form's own focus is off), and a hidden honeypot. A long form keeps one form instance across its steps, so answers survive Back.
 - **Not yet built:** security headers and the Content-Security-Policy (Phase 7).

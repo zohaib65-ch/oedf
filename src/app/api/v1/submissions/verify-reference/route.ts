@@ -13,6 +13,7 @@ export const POST = withApiHandler(async (request) => {
     scope: "reference-check",
     ...LOOKUP_RATE_LIMIT,
     faxNumber: input.faxNumber,
+    targets: [input.referenceNumber, input.phone],
   });
   return ok({ answers: await checkReference(input) });
 });

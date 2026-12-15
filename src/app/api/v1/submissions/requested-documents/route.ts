@@ -13,6 +13,7 @@ export const POST = withApiHandler(async (request) => {
     scope: "requested-documents",
     ...FORM_RATE_LIMIT,
     faxNumber: input.faxNumber,
+    targets: [input.referenceNumber, input.email],
   });
   return ok(await submitRequestedDocuments(input));
 });

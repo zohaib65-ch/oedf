@@ -11,6 +11,7 @@ export const POST = withApiHandler(async (request) => {
     scope: "status-lookup",
     ...LOOKUP_RATE_LIMIT,
     faxNumber: input.faxNumber,
+    targets: [input.referenceNumber, input.email],
   });
   return ok(await lookupSubmissionStatus(input));
 });

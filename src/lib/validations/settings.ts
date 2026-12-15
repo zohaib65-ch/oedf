@@ -54,9 +54,14 @@ export const updateSettingsSchema = z.object({
       .string()
       .trim()
       .max(MAX_TEXT)
+      // A page of this site (`/about`, never `//other-site`) or an http(s) address: a `javascript:`
+      // link would run script for every visitor.
       .refine(
-        (value) => value === "" || value.startsWith("/") || URL.canParse(value),
-        "Enter a valid link",
+        (value) =>
+          value === "" ||
+          /^\/(?![/\\])/.test(value) ||
+          (/^https?:\/\//.test(value) && URL.canParse(value)),
+        "Enter a page such as /about or a link starting with https://",
       ),
   }),
   maxUploadMb: uploadMegabytes,
