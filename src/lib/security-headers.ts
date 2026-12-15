@@ -1,25 +1,37 @@
-// The security headers on every response, set in `next.config.ts`. The only outside source the
-// pages may use is Cloudinary (uploads and images).
+// The security headers. `next.config.ts` sends the fixed ones on every response; `src/proxy.ts`
+// sends the Content-Security-Policy on every page, with a fresh nonce per request. The only outside
+// source the pages may use is Cloudinary (uploads and images).
 //
-// The Content-Security-Policy has no nonce: Cache Components prerender a static shell that cannot
-// carry a per-request nonce, so inline scripts are allowed by `'unsafe-inline'` (Next.js's own
-// boot scripts and the JSON-LD blocks), as the Next.js guide describes for this setup.
+// Scripts run only with the request's nonce, which Next.js adds to its own scripts while rendering
+// (so every page renders at request time). `'strict-dynamic'` lets those scripts load the page's
+// chunks. Inline styles stay allowed: Radix positions popovers with `style` attributes.
 
 const CLOUDINARY_UPLOAD = "https://api.cloudinary.com";
 const CLOUDINARY_IMAGES = "https://res.cloudinary.com";
 const TWO_YEARS_SECONDS = 63_072_000;
 
-interface SecurityHeaderOptions {
+interface ContentSecurityPolicyOptions {
   isDev: boolean;
   /** The site is served over https (production and previews), so plain http links are upgraded. */
   isHttps: boolean;
+  /** This request's random nonce. */
+  nonce: string;
 }
 
-function buildContentSecurityPolicy({ isDev, isHttps }: SecurityHeaderOptions): string {
+export function buildContentSecurityPolicy({
+  isDev,
+  isHttps,
+  nonce,
+}: ContentSecurityPolicyOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // React needs eval only in development, for its debugging tools.
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", CLOUDINARY_IMAGES],
     "font-src": ["'self'"],
@@ -37,11 +49,9 @@ function buildContentSecurityPolicy({ isDev, isHttps }: SecurityHeaderOptions): 
     .join("; ");
 }
 
-export function buildSecurityHeaders(
-  options: SecurityHeaderOptions,
-): { key: string; value: string }[] {
+/** The headers that do not change per request. */
+export function buildSecurityHeaders(): { key: string; value: string }[] {
   return [
-    { key: "Content-Security-Policy", value: buildContentSecurityPolicy(options) },
     {
       key: "Strict-Transport-Security",
       value: `max-age=${String(TWO_YEARS_SECONDS)}; includeSubDomains; preload`,

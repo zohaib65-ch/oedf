@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { publicEnv } from "@/env";
@@ -28,7 +29,10 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// Every page renders at request time, so Next.js can add this request's CSP nonce to its scripts
+// (see src/proxy.ts).
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await connection();
   return (
     <html lang="en" className={inter.variable}>
       <body>{children}</body>

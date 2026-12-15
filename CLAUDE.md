@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](AGENTS.md) too: this Next.js version has breaking changes, so read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code.
 
-One Next.js 16 app (App Router, Cache Components on): website, staff portal (`/portal`) and REST API (`/api/v1`). Stack: TypeScript, Tailwind CSS v4, shadcn/ui (Radix), MongoDB with Mongoose, Better Auth, Zod 4. Ask before adding any library outside the approved stack. The package manager is **npm**; use `npm run <script>`.
+One Next.js 16 app (App Router; Cache Components off so every page carries a CSP nonce, `"use cache"` still on): website, staff portal (`/portal`) and REST API (`/api/v1`). Stack: TypeScript, Tailwind CSS v4, shadcn/ui (Radix), MongoDB with Mongoose, Better Auth, Zod 4. Ask before adding any library outside the approved stack. The package manager is **npm**; use `npm run <script>`.
 
 ## Commands
 
