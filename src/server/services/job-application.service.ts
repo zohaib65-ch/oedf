@@ -11,6 +11,7 @@ import { nextSequence } from "@/server/repositories/counter.repository";
 import { createFileAssets, FILE_OWNER_TYPES } from "@/server/repositories/file-asset.repository";
 import { createJobApplication } from "@/server/repositories/job-application.repository";
 import { findPublishedVacancyBySlug } from "@/server/repositories/vacancy.repository";
+import { mayEmailApplicant } from "@/server/security/public-form-guard";
 import { verifyUploads } from "@/server/services/upload-verification";
 import { markUploadsConfirmed } from "@/server/storage/cloudinary";
 
@@ -79,14 +80,16 @@ export async function submitJobApplication(
   });
 
   await markUploadsConfirmed([cv.file]);
-  await sendEmail({
-    to: input.email,
-    subject: `We received your application (${referenceNumber})`,
-    template: JobApplicationReceivedEmail({
-      candidateName: input.fullName,
-      vacancyTitle: vacancy.title,
-      referenceNumber,
-    }),
-  });
+  if (await mayEmailApplicant(input.email)) {
+    await sendEmail({
+      to: input.email,
+      subject: `We received your application (${referenceNumber})`,
+      template: JobApplicationReceivedEmail({
+        candidateName: input.fullName,
+        vacancyTitle: vacancy.title,
+        referenceNumber,
+      }),
+    });
+  }
   return { referenceNumber };
 }

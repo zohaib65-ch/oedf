@@ -48,6 +48,7 @@ import {
   findSubmissionByReference,
   findSubmissionForLookup,
 } from "@/server/repositories/submission.repository";
+import { mayEmailApplicant } from "@/server/security/public-form-guard";
 import { getListOptions } from "@/server/services/list.service";
 import { getUploadLimits } from "@/server/services/site-settings.service";
 import { verifyUploads, type VerifiedUpload } from "@/server/services/upload-verification";
@@ -269,7 +270,7 @@ async function notify(
   submission: SavedSubmission,
 ): Promise<void> {
   const { referenceNumber } = submission;
-  if (submission.email) {
+  if (submission.email && (await mayEmailApplicant(submission.email))) {
     await sendEmail({
       to: submission.email,
       subject: `We received your submission (${referenceNumber})`,
