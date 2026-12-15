@@ -302,6 +302,24 @@ async function notify(
 }
 
 /**
+ * An appeal's reference number and mobile number, for the per-target limit the reference check has:
+ * sending the appeal checks them again, so it must not be a way round that limit.
+ */
+export function referenceCheckTargets(
+  definition: FormDefinition,
+  input: SubmissionPayload,
+): string[] {
+  const check = settingsForChoice(definition, input.choice).referenceCheck;
+  if (!check) {
+    return [];
+  }
+  return [check.reference, check.phone].map((key) => {
+    const value = input.answers[key];
+    return typeof value === "string" ? value : "";
+  });
+}
+
+/**
  * Saves a checked form, its files and its reference number in one transaction, then emails the
  * applicant (when they gave an email) and the office.
  */

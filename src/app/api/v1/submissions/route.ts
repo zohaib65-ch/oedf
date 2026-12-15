@@ -6,9 +6,13 @@ import { AppError } from "@/server/http/errors";
 import { withApiHandler } from "@/server/http/handler";
 import { readJsonBody } from "@/server/http/request";
 import { ok } from "@/server/http/responses";
-import { FORM_RATE_LIMIT, guardPublicRequest } from "@/server/security/public-form-guard";
+import {
+  FORM_RATE_LIMIT,
+  guardPublicRequest,
+  REFERENCE_CHECK_TARGET_SCOPE,
+} from "@/server/security/public-form-guard";
 import { getSubmissions } from "@/server/services/submission-review.service";
-import { submitForm } from "@/server/services/submission.service";
+import { referenceCheckTargets, submitForm } from "@/server/services/submission.service";
 
 // Any public form. The body names its form, and that form's own schema then checks it in full.
 export const POST = withApiHandler(async (request) => {
@@ -23,6 +27,8 @@ export const POST = withApiHandler(async (request) => {
     scope: `submission:${formKey}`,
     ...FORM_RATE_LIMIT,
     faxNumber: input.faxNumber,
+    targets: referenceCheckTargets(definition, input),
+    targetScope: REFERENCE_CHECK_TARGET_SCOPE,
   });
   return ok(await submitForm(definition, input), 201);
 });

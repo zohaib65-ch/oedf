@@ -51,6 +51,8 @@ function sendToCloudinary(
     form.set("type", permission.type);
     form.set("tags", permission.tags);
     form.set("allowed_formats", permission.allowedFormats);
+    // Signed by the server too: a file once uploaded can never be replaced under the same ID.
+    form.set("overwrite", "false");
 
     const request = new XMLHttpRequest();
     request.open("POST", permission.uploadUrl);

@@ -91,6 +91,8 @@ export function signUpload(
   const timestamp = Math.round(Date.now() / 1000);
   const toSign = {
     allowed_formats: allowedFormats,
+    // A signature stays valid for an hour; without this it could replace a file already checked.
+    overwrite: "false",
     public_id: publicId,
     tags: PENDING_TAG,
     timestamp,

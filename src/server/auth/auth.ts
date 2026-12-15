@@ -40,12 +40,21 @@ const AUDITED_ACCOUNT_PATHS: Record<string, string> = {
   "/revoke-other-sessions": "auth.session-revoked",
 };
 const ADMIN_CREATE_USER_PATH = "/admin/create-user";
+const ADMIN_PATH_PREFIX = "/admin/";
 
 const adminCreateUserBodySchema = z.object({ password: z.string().optional() });
 
-// Better Auth's admin createUser checks only the maximum password length, so the minimum is enforced here.
 // eslint-disable-next-line @typescript-eslint/require-await -- Better Auth requires an async middleware.
-const enforceMinimumPasswordOnCreateUser = createAuthMiddleware(async (ctx) => {
+const guardAdminEndpoints = createAuthMiddleware(async (ctx) => {
+  // The admin plugin's endpoints are closed to the browser, Super Admin included: users are
+  // managed only through /api/v1/users, which keeps the app's rules (never lock out the last
+  // Super Admin, every user has an office) and writes the audit log. The app's own server calls
+  // (`auth.api.createUser`) carry no request and still pass.
+  if (ctx.path.startsWith(ADMIN_PATH_PREFIX) && ctx.request) {
+    throw new APIError("FORBIDDEN", { message: "Manage users from the portal's Users page." });
+  }
+  // Better Auth's admin createUser checks only the maximum password length, so the minimum is
+  // enforced here.
   if (ctx.path !== ADMIN_CREATE_USER_PATH) {
     return;
   }
@@ -139,9 +148,10 @@ async function createAuth() {
       useSecureCookies: isProduction,
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", secure: isProduction },
     },
-    hooks: { before: enforceMinimumPasswordOnCreateUser, after: auditAccountActions },
-    // Staff accounts are created, deactivated (banned) and reset by Super Admin only. Everything
-    // else (who may review or publish what) is decided by the permission map, not by this plugin.
+    hooks: { before: guardAdminEndpoints, after: auditAccountActions },
+    // Staff accounts are created, deactivated (banned) and reset by Super Admin only, through the
+    // app's own Users API (the plugin's HTTP endpoints are closed, see guardAdminEndpoints).
+    // Everything else (who may review or publish what) is decided by the permission map.
     plugins: [
       admin({
         ac: accessControl,
