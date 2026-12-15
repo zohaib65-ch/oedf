@@ -1,6 +1,11 @@
 import { Text } from "react-email";
 
-import { referenceStyle, EmailLayout, textStyle } from "@/server/email/templates/email-layout";
+import {
+  referenceStyle,
+  EmailLayout,
+  textStyle,
+  EmailGreeting,
+} from "@/server/email/templates/email-layout";
 
 interface MeetingConfirmedEmailProps {
   applicantName: string;
@@ -24,7 +29,7 @@ export function MeetingConfirmedEmail({
       preview={`Your meeting request ${referenceNumber} was approved: ${when}.`}
       heading="Your meeting request was approved"
     >
-      <Text style={textStyle}>Dear {applicantName},</Text>
+      <EmailGreeting name={applicantName} />
       <Text style={textStyle}>
         {officeName} has approved your meeting request ({referenceNumber}). The meeting is arranged
         as follows:

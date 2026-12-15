@@ -2,7 +2,12 @@ import { Text } from "react-email";
 
 import { APPLICATION_STATUS_PATH } from "@/lib/constants/site";
 import { absoluteUrl } from "@/lib/seo";
-import { EmailButton, EmailLayout, textStyle } from "@/server/email/templates/email-layout";
+import {
+  EmailButton,
+  EmailLayout,
+  textStyle,
+  EmailGreeting,
+} from "@/server/email/templates/email-layout";
 
 interface MoreInformationEmailProps {
   applicantName: string;
@@ -25,7 +30,7 @@ export function MoreInformationEmail({
       preview={`Documents required for ${referenceNumber}.`}
       heading="Documents required"
     >
-      <Text style={textStyle}>Dear {applicantName},</Text>
+      <EmailGreeting name={applicantName} />
       <Text style={textStyle}>
         To continue with your {formTitle} ({referenceNumber}), {officeName} needs the following:
       </Text>

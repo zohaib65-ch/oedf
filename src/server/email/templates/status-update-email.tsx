@@ -7,6 +7,7 @@ import {
   EmailLayout,
   referenceStyle,
   textStyle,
+  EmailGreeting,
 } from "@/server/email/templates/email-layout";
 
 /** The statuses that send this email. Documents Required has its own email (`MoreInformationEmail`). */
@@ -89,7 +90,7 @@ export function StatusUpdateEmail({
   const wording = STATUS_UPDATE_WORDING[status];
   return (
     <EmailLayout preview={`${wording.heading} (${referenceNumber}).`} heading={wording.heading}>
-      <Text style={textStyle}>Dear {applicantName},</Text>
+      <EmailGreeting name={applicantName} />
       <Text style={textStyle}>
         {officeName} {wording.body}
       </Text>

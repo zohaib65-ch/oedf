@@ -11,5 +11,17 @@ const LEVEL_BY_ENVIRONMENT = { development: "debug", production: "info" } as con
  */
 export const logger = pino({
   level: LEVEL_BY_ENVIRONMENT[getServerEnv().NODE_ENV],
-  redact: ["req.headers.authorization", "req.headers.cookie", "*.password", "*.cnic"],
+  // Up to four levels deep, so a CNIC inside a logged error's document (`err.doc.applicant.cnic`)
+  // is redacted too.
+  redact: [
+    "req.headers.authorization",
+    "req.headers.cookie",
+    ...["password", "cnic"].flatMap((key) => [
+      key,
+      `*.${key}`,
+      `*.*.${key}`,
+      `*.*.*.${key}`,
+      `*.*.*.*.${key}`,
+    ]),
+  ],
 });

@@ -6,6 +6,7 @@ import { PORTAL_SIGN_IN_PATH } from "@/lib/constants/navigation";
 import { hasPermission, type Permission } from "@/lib/constants/permissions";
 import { buildStaffContext, type StaffContext } from "@/server/auth/api-session";
 import { getAuth } from "@/server/auth/auth";
+import { getClientIp } from "@/server/security/client-ip";
 
 /** The signed-in staff member. Redirects to the portal sign-in page when there is no session. */
 export async function requireSession(): Promise<StaffContext> {
@@ -16,7 +17,7 @@ export async function requireSession(): Promise<StaffContext> {
     redirect(PORTAL_SIGN_IN_PATH);
   }
   return buildStaffContext(session.user, {
-    ipAddress: requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "",
+    ipAddress: getClientIp({ headers: requestHeaders }),
     userAgent: requestHeaders.get("user-agent") ?? "",
   });
 }

@@ -142,3 +142,15 @@ export const referenceStyle = {
   padding: "14px 16px",
   textAlign: "center",
 } as const;
+
+// A web address, domain or email address inside a name.
+const LINK_IN_NAME = /https?:|www\.|@|\.[a-z]{2,}(?:\/|\b)/i;
+
+/**
+ * The greeting line. Names come from public forms, so a name that holds a link (someone typing
+ * "Claim your refund at evil.example" with another person's email) becomes "Applicant": our
+ * emails never carry a visitor's link.
+ */
+export function EmailGreeting({ name }: { name: string }) {
+  return <Text style={textStyle}>Dear {LINK_IN_NAME.test(name) ? "Applicant" : name},</Text>;
+}

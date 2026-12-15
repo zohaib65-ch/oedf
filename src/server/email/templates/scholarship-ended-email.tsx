@@ -1,7 +1,12 @@
 import { Text } from "react-email";
 
 import { absoluteUrl } from "@/lib/seo";
-import { EmailButton, EmailLayout, textStyle } from "@/server/email/templates/email-layout";
+import {
+  EmailButton,
+  EmailLayout,
+  textStyle,
+  EmailGreeting,
+} from "@/server/email/templates/email-layout";
 
 interface ScholarshipEndedEmailProps {
   applicantName: string;
@@ -20,7 +25,7 @@ export function ScholarshipEndedEmail({
       preview={`Your scholarship ${referenceNumber} has ended.`}
       heading="Your scholarship has ended"
     >
-      <Text style={textStyle}>Dear {applicantName},</Text>
+      <EmailGreeting name={applicantName} />
       <Text style={textStyle}>
         We are writing to let you know that your scholarship (reference {referenceNumber}) has
         ended.

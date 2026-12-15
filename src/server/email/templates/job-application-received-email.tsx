@@ -1,6 +1,11 @@
 import { Text } from "react-email";
 
-import { EmailLayout, referenceStyle, textStyle } from "@/server/email/templates/email-layout";
+import {
+  EmailLayout,
+  referenceStyle,
+  textStyle,
+  EmailGreeting,
+} from "@/server/email/templates/email-layout";
 
 interface JobApplicationReceivedEmailProps {
   candidateName: string;
@@ -18,7 +23,7 @@ export function JobApplicationReceivedEmail({
       preview={`We received your application for ${vacancyTitle}.`}
       heading="We received your application"
     >
-      <Text style={textStyle}>Dear {candidateName},</Text>
+      <EmailGreeting name={candidateName} />
       <Text style={textStyle}>
         Thank you for applying for <strong>{vacancyTitle}</strong>. Your reference number is:
       </Text>

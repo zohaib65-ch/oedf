@@ -7,6 +7,7 @@ import {
   EmailLayout,
   referenceStyle,
   textStyle,
+  EmailGreeting,
 } from "@/server/email/templates/email-layout";
 
 interface SubmissionReceivedEmailProps {
@@ -28,7 +29,7 @@ export function SubmissionReceivedEmail({
       preview={`We received your ${formTitle}. Reference ${referenceNumber}.`}
       heading="We received your submission"
     >
-      <Text style={textStyle}>Dear {applicantName},</Text>
+      <EmailGreeting name={applicantName} />
       <Text style={textStyle}>
         Thank you. {officeName} has received your {formTitle}. Your reference number is:
       </Text>
