@@ -7,6 +7,7 @@ import {
   FilePen,
   CircleHelp,
   FileUser,
+  HandHeart,
   GraduationCap,
   Handshake,
   Inbox,
@@ -24,7 +25,7 @@ import {
 
 import { DEPARTMENTS } from "@/lib/constants/departments";
 import type { Permission } from "@/lib/constants/permissions";
-import { APPLICATION_STATUS_PATH, APPLY_PATH } from "@/lib/constants/site";
+import { APPLICATION_STATUS_PATH, APPLY_PATH, DONATE_PATH } from "@/lib/constants/site";
 
 export interface NavLink {
   label: string;
@@ -96,6 +97,7 @@ export const FOOTER_NAV: readonly { title: string; links: readonly NavLink[] }[]
     links: [
       { label: "Apply online", href: APPLY_PATH },
       { label: "Application status", href: APPLICATION_STATUS_PATH },
+      { label: "Donate", href: DONATE_PATH },
       { label: "Careers", href: "/careers" },
       { label: "FAQs", href: "/faqs" },
       { label: "Contact", href: "/contact" },
@@ -190,6 +192,7 @@ export const PORTAL_NAV: readonly PortalNavLink[] = [
   { label: "News and events", href: "/portal/news", icon: Newspaper, permission: "news:manage" },
   { label: "FAQs", href: "/portal/faqs", icon: CircleHelp, permission: "faqs:manage" },
   { label: "Messages", href: "/portal/messages", icon: Inbox, permission: "messages:read" },
+  { label: "Donations", href: "/portal/donations", icon: HandHeart, permission: "donations:read" },
   { label: "Team", href: "/portal/team", icon: UsersRound, permission: "team:manage" },
   { label: "Users", href: "/portal/users", icon: UsersIcon, permission: "users:manage" },
   { label: "Settings", href: "/portal/settings", icon: SettingsIcon, permission: "settings:read" },

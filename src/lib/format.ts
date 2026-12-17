@@ -29,6 +29,13 @@ export function formatPkr(amount: number): string {
   return `Rs ${rupeeFormat.format(amount)}`;
 }
 
+const wholeAmountFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** A whole amount in another currency, such as "AED 1,000" (donations). */
+export function formatMoney(amount: number, currency: string): string {
+  return `${currency} ${wholeAmountFormat.format(amount)}`;
+}
+
 /** A stored day (YYYY-MM-DD) such as "24 November 2026". */
 export function formatDay(day: string): string {
   return formatDate(new Date(`${day}T00:00:00Z`));

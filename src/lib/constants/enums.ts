@@ -171,3 +171,21 @@ export const FILE_PURPOSES = [
   "IMAGE",
   "AGREEMENT",
 ] as const;
+
+/**
+ * Where an online donation stands. Pending until the payment gateway reports the result; Paid,
+ * Failed and Cancelled come only from the gateway's signed notification.
+ */
+export const DONATION_STATUSES = ["PENDING", "PAID", "FAILED", "CANCELLED"] as const;
+
+/** What a donor can give towards. Draft list (open-questions G4). */
+export const DONATION_PURPOSES = [
+  "GENERAL",
+  "SCHOLARSHIPS",
+  "VOCATIONAL_TRAINING",
+  "JOB_CREATION",
+  "RESEARCH_COUNSELLING",
+] as const;
+
+/** The currencies the payment gateway charges in, the default first (open-questions G3). */
+export const DONATION_CURRENCIES = ["AED", "USD"] as const;

@@ -179,6 +179,19 @@ export const STAFF_GUIDE: readonly GuideSection[] = [
     ],
   },
   {
+    id: "donations",
+    title: "Donations",
+    permission: "donations:read",
+    intro:
+      "Online donations made on the website's Donate page. The donor pays on Network International's secure payment page, so card details never reach the portal.",
+    points: [
+      "Every donation starts as Pending. The website then checks the result with the gateway, and the status changes to Paid, Failed or Cancelled by itself. Staff cannot change it.",
+      "When a donation is paid, the donor gets a receipt by email and the general email address in Settings gets a notice.",
+      "Search by name, email or the donation reference (OEDF-DON-…), and filter by status, purpose or currency. “Paid so far” adds up paid donations in each currency.",
+      "Check refunds and payouts in the N-Genius portal (Network International): the portal here only records donations.",
+    ],
+  },
+  {
     id: "administration",
     title: "Users and settings",
     permission: "users:manage",

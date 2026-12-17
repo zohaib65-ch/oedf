@@ -9,6 +9,7 @@ const ERROR_STATUS = {
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503,
 } as const;
 
 type ErrorCode = keyof typeof ERROR_STATUS;

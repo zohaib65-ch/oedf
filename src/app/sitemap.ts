@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { absoluteUrl } from "@/lib/seo";
 import { getSitemapRecords } from "@/server/services/sitemap.service";
 
-// Pages that always exist. The status lookup is left out: it has nothing for a search to find.
+// Pages that always exist. The status lookup and the donation return page are left out: they have
+// nothing for a search to find.
 const STATIC_PATHS = [
   "/",
   "/about",
@@ -18,6 +19,7 @@ const STATIC_PATHS = [
   "/research",
   "/news",
   "/faqs",
+  "/donate",
   "/contact",
   "/privacy-policy",
   "/terms",

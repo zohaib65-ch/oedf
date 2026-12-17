@@ -3,7 +3,8 @@ import { z } from "zod";
 // Six variables are always required (site URL, database, auth secret, Cloudinary folder, mail server
 // and sender). The other two (Cloudinary connection, cron secret) are optional locally and required
 // only on a real deployment, which is any build whose site URL is not localhost. Locally, uploads
-// report that they are not configured. Nothing has a built-in default. See
+// report that they are not configured. The payment gateway's variables are optional everywhere: until
+// they are all set, online donations are closed. Nothing has a built-in default. See
 // docs/setup-and-deployment.md.
 
 const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -38,6 +39,12 @@ const serverEnvSchema = publicEnvSchema.extend({
   SMTP_URL: z.string().regex(/^smtps?:\/\//, "Must start with smtp:// or smtps://"),
   EMAIL_FROM: z.string().min(1, "Must be a sender such as OEDF <contact@oed-foundation.org>"),
   CRON_SECRET: optional(z.string().min(MIN_SECRET_LENGTH, "Must be at least 32 characters")),
+  // Network International N-Genius, the payment gateway for online donations. All optional: until
+  // all three are set, the donate page says online donations are not open yet. See
+  // docs/setup-and-deployment.md.
+  NGENIUS_API_URL: optional(z.url().regex(/^https:\/\//, "Must start with https://")),
+  NGENIUS_API_KEY: optional(z.string().min(1)),
+  NGENIUS_OUTLET_REF: optional(z.string().min(1)),
   // Set to "1" by Vercel itself on every deployment; never set it anywhere else.
   VERCEL: optional(z.string()),
 });
