@@ -14,6 +14,7 @@ type Role = (typeof ROLES)[number];
 const ROLE_SET: ReadonlySet<string> = new Set<Role>([
   "SUPER_ADMIN",
   "CEO_OFFICE",
+  "PRESIDENT",
   "DIRECTOR",
   "STAFF",
 ]);

@@ -9,6 +9,8 @@ import { parseArgs } from "node:util";
 
 import { MongoClient, type Db } from "mongodb";
 
+import { chooseDatabase } from "./database-target";
+
 /** Collections emptied completely. */
 const EMPTIED = [
   "applications",
@@ -68,17 +70,19 @@ async function reset(db: Db): Promise<void> {
 const { values } = parseArgs({
   options: { database: { type: "string" }, confirm: { type: "boolean", default: false } },
 });
-const uri = process.env.MONGODB_URI;
-if (!uri || !values.database) {
-  throw new Error("Set MONGODB_URI and pass --database=<name>.");
+// These scripts always need the name typed out, even for a development database.
+if (!values.database) {
+  throw new Error("Pass --database=<name>.");
 }
-if (/-(dev|test)$/.test(values.database)) {
+const database = chooseDatabase();
+const uri = process.env.MONGODB_URI ?? "";
+if (/-(dev|test)$/.test(database)) {
   throw new Error("This is for the production database; development data is cleaned by the tests.");
 }
 
 const client = await MongoClient.connect(uri);
 try {
-  const db = client.db(values.database);
+  const db = client.db(database);
   const before = await plan(db);
   console.info(`Database ${db.databaseName}:`);
   for (const row of before) {

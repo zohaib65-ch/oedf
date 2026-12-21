@@ -23,7 +23,7 @@ export const STAFF_GUIDE: readonly GuideSection[] = [
     points: [
       "Your account is created by the Super Admin. The invitation email has a link to set your password; it works once and expires.",
       "Forgot your password? Use “Forgot password” on the sign-in page. The link is sent to your work email.",
-      "Your role decides what you can do: Staff prepare and update, Directors decide and publish for their office, the CEO Office sees every office.",
+      "Your role decides what you can do: Staff prepare and update, Directors (and the President, for the Office of the President) decide and publish for their office, the CEO Office sees every office.",
       "Under your name (top right) you find Profile: change your name and password, and sign out of other devices.",
       "Sign out when you use a shared computer.",
     ],
@@ -52,6 +52,7 @@ export const STAFF_GUIDE: readonly GuideSection[] = [
       'Staff can start a review, mark a submission verified, or request documents (on research, request corrections). Requesting documents emails the applicant what is missing (when they gave an email) and shows it on their status page, where they can upload the files. Their upload moves the submission back to Under Review, with a line in its history, and the files appear under "Requested documents". Every other status change also emails the applicant (when they gave an email); the reason you give is never sent.',
       "On research, record the academic or editorial review as a note: choose Academic review or Editorial review above the note.",
       "Only the office's Director (or Super Admin) can approve, reject, waitlist, mark completed, publish (research), archive or restore. Publishing approved research puts it on the Research page at once, under the author's and co-authors' names, and adds it to Publications, where you attach the final PDF.",
+      "The Office of the President has its own statuses: New Inquiry, Under Review, Additional Information Required, Approved for Discussion, Meeting Scheduled, Accepted, Rejected and Closed. Scheduling a meeting asks for the agreed date, time and type, which the applicant is emailed. Its inquiries are seen only by the President's Office, the CEO Office and Super Admin.",
       "Approving a meeting request with the CEO asks for the agreed date, time (Pakistan time) and meeting type; the applicant is emailed them and they show in the summary.",
       "An appeal shows the submission it appeals, verified by reference and mobile number: its office, category, status and decisions, with a link if you may open it. For a confidential original, only its office, category and status.",
       "Every status change needs a reason. It is kept in the history with your name and in the audit log, and is never sent to the applicant.",

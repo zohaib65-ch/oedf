@@ -3,6 +3,7 @@ import { DEPARTMENT_01_FORM } from "@/features/forms/definitions/department-01";
 import { DEPARTMENT_02_FORM } from "@/features/forms/definitions/department-02";
 import { DEPARTMENT_03_FORM } from "@/features/forms/definitions/department-03";
 import { DEPARTMENT_04_FORM } from "@/features/forms/definitions/department-04";
+import { PRESIDENT_OFFICE_FORM } from "@/features/forms/definitions/president-office";
 import type { ApplicantFields, FieldType, FormDefinition } from "@/features/forms/form-definition";
 import {
   listChoices,
@@ -21,6 +22,7 @@ type DepartmentCode = (typeof DEPARTMENT_CODES)[number];
  */
 const FORM_DEFINITIONS: readonly FormDefinition[] = [
   CEO_OFFICE_FORM,
+  PRESIDENT_OFFICE_FORM,
   DEPARTMENT_01_FORM,
   DEPARTMENT_02_FORM,
   DEPARTMENT_03_FORM,
@@ -185,6 +187,10 @@ function checkDefinitions(definitions: readonly FormDefinition[]): void {
         fail(definition.key, `another form of this office uses the code "${code}"`);
       }
       references.add(reference);
+    }
+    const isAlone = definitions.filter((other) => other.office === definition.office).length === 1;
+    if (definition.isOfficeOnlyReference && (!isAlone || definition.layout === "unified")) {
+      fail(definition.key, "an office-only reference needs the office's one standard form");
     }
     if (definition.layout === "unified" && definition.options.length < 2) {
       fail(definition.key, "a unified form needs at least two options");

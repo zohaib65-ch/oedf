@@ -19,6 +19,7 @@ import { PublishVacancyButton } from "@/features/submission-review/publish-vacan
 import { SubmissionAnswers } from "@/features/submission-review/submission-answers";
 import { SubmissionReviewNoteForm } from "@/features/submission-review/submission-review-note-form";
 import { SubmissionStatusDialog } from "@/features/submission-review/submission-status-dialog";
+import type { DEPARTMENT_CODES } from "@/lib/constants/enums";
 import { MEETING_TYPES } from "@/lib/constants/enums";
 import {
   MEETING_TYPE_LABELS,
@@ -26,7 +27,7 @@ import {
   SUBMISSION_STATUS_LABELS,
 } from "@/lib/constants/labels";
 import { hasPermission } from "@/lib/constants/permissions";
-import { submissionStatusTone } from "@/lib/constants/submission-workflow";
+import { submissionStatusLabel, submissionStatusTone } from "@/lib/constants/submission-workflow";
 import { formatDateTime } from "@/lib/format";
 import { checkPagePermission } from "@/server/auth/session";
 import { orNotFound } from "@/server/http/or-not-found";
@@ -49,21 +50,28 @@ import { getMatchableVacancyOptions } from "@/server/services/vacancy-management
 
 export const metadata: Metadata = { title: "Submission" };
 
-function describeChange(entry: SubmissionDetail["timeline"][number]): string | undefined {
+type DepartmentCode = (typeof DEPARTMENT_CODES)[number];
+
+function describeChange(
+  entry: SubmissionDetail["timeline"][number],
+  office: DepartmentCode | undefined,
+): string | undefined {
   if (entry.kind !== "STATUS" || !entry.to) {
     return undefined;
   }
-  return entry.from
-    ? `${SUBMISSION_STATUS_LABELS[entry.from]} → ${SUBMISSION_STATUS_LABELS[entry.to]}`
-    : SUBMISSION_STATUS_LABELS[entry.to];
+  const to = submissionStatusLabel(office, entry.to);
+  return entry.from ? `${submissionStatusLabel(office, entry.from)} → ${to}` : to;
 }
 
-function toTimelineItems(submission: SubmissionDetail): TimelineItem[] {
+function toTimelineItems(
+  submission: SubmissionDetail,
+  office: DepartmentCode | undefined,
+): TimelineItem[] {
   return submission.timeline.map((entry, index) => ({
     id: `${entry.at}-${String(index)}`,
     at: entry.at,
     actorName: entry.actorName,
-    change: describeChange(entry),
+    change: describeChange(entry, office),
     title:
       entry.noteKind && entry.noteKind !== "NOTE" && entry.noteKind in SUBMISSION_NOTE_KIND_LABELS
         ? SUBMISSION_NOTE_KIND_LABELS[entry.noteKind as keyof typeof SUBMISSION_NOTE_KIND_LABELS]
@@ -153,6 +161,7 @@ export default async function SubmissionPage({ params }: PageProps<"/portal/subm
   const moves = allowedSubmissionMoves(staff, submission, definition);
   const isResearch = canBePublished(definition, submission.choice);
   const isArchived = submission.status === "ARCHIVED";
+  const office = definition?.office;
   const canPublishVacancy = canPublishSubmissionVacancy(staff, submission, definition);
   const canCreateInstitution = canCreateSubmissionInstitution(staff, submission, definition);
   const canMatch =
@@ -161,7 +170,8 @@ export default async function SubmissionPage({ params }: PageProps<"/portal/subm
     submission.status !== "REJECTED" &&
     hasPermission(staff, "placements:manage");
   const vacancies = canMatch ? await getMatchableVacancyOptions() : [];
-  const canAddNote = canReviewSubmission(staff, submission) && !isArchived;
+  const canAddNote =
+    canReviewSubmission(staff, submission) && !isArchived && submission.status !== "CLOSED";
   const recommendation =
     settings?.recommendation && canDecideSubmission(staff, submission)
       ? settings.recommendation
@@ -186,7 +196,7 @@ export default async function SubmissionPage({ params }: PageProps<"/portal/subm
           <>
             {submission.isConfidential ? <Badge variant="outline">Confidential</Badge> : null}
             <StatusBadge
-              label={SUBMISSION_STATUS_LABELS[submission.status]}
+              label={submissionStatusLabel(office, submission.status)}
               tone={submissionStatusTone(submission.status)}
             />
           </>
@@ -210,6 +220,7 @@ export default async function SubmissionPage({ params }: PageProps<"/portal/subm
               from={submission.status}
               target={target}
               isResearch={isResearch}
+              office={office}
               createsAward={settings?.createsAward === true}
               {...(meetingSettings
                 ? {
@@ -338,7 +349,10 @@ export default async function SubmissionPage({ params }: PageProps<"/portal/subm
                   placeholder="Only staff can see this note"
                 />
               ) : null}
-              <Timeline items={toTimelineItems(submission)} emptyText="Nothing recorded yet." />
+              <Timeline
+                items={toTimelineItems(submission, office)}
+                emptyText="Nothing recorded yet."
+              />
             </CardContent>
           </Card>
         </div>

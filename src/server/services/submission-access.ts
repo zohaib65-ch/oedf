@@ -5,7 +5,7 @@ import { settingsForChoice } from "@/features/forms/form-fields";
 import { hasPermission } from "@/lib/constants/permissions";
 import {
   isDecisionMove,
-  SUBMISSION_TRANSITIONS,
+  submissionTransitions,
   type SubmissionStatus,
 } from "@/lib/constants/submission-workflow";
 import type { StaffContext } from "@/server/auth/api-session";
@@ -19,12 +19,13 @@ import type { SubmissionScope } from "@/server/repositories/submission.repositor
  *   Staff and Director, and Super Admin;
  * - decide (approve, reject, waitlist, complete, publish, archive, restore, and recommend a
  *   teacher's appointment): the owning office's Director, and Super Admin. In the CEO Office, its
- *   own CEO Office accounts decide.
+ *   own CEO Office accounts decide; in the Office of the President, the President.
  */
 
 const DECIDING_ROLES: ReadonlySet<StaffContext["role"]> = new Set([
   "SUPER_ADMIN",
   "CEO_OFFICE",
+  "PRESIDENT",
   "DIRECTOR",
 ]);
 
@@ -98,7 +99,7 @@ export function allowedSubmissionMoves(
   const mayReview = canReviewSubmission(staff, submission);
   const mayDecide = canDecideSubmission(staff, submission);
   const mayPublish = canBePublished(definition, submission.choice);
-  return SUBMISSION_TRANSITIONS[submission.status].filter((to) => {
+  return submissionTransitions(definition?.office, submission.status).filter((to) => {
     if (to === "PUBLISHED" && !mayPublish) {
       return false;
     }

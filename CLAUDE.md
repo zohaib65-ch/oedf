@@ -12,6 +12,8 @@ npm run check          # typegen + lint + typecheck + knip (must pass before a p
 npm run build          # production build (must pass)
 npm run db:indexes     # sync MongoDB indexes
 npm run db:seed        # offices, settings, first Super Admin (asks once)
+# Every db:* script prints its database first and refuses one not ending in -dev unless
+# --database=<name> is passed (the migrations and reset always need it).
 npm run db:rename-departments -- --database=<db>          # once per database, before db:seed
 npm run db:rename-submission-statuses -- --database=<db>  # once per database
 npm run format         # Prettier
@@ -30,7 +32,7 @@ npm run format         # Prettier
   - `.claude/settings.json` denies the commands above.
 - **UI:** use shadcn/ui components for everything (Table, Select, Input, Label, Textarea, Checkbox, Dialog, Button, …). Never use a native `<select>`, `<table>`, `<input>`, `<label>`, `<textarea>` or `<button>` in app code, and add no UI library beside shadcn (no TanStack Table or Query, no rich text editor: long text is a Textarea shown with `FormattedText`).
 - **Env:** one file, `.env` (git-ignored); `.env.example` is the committed template. Do not create `.env.local`. Never print values. The database is MongoDB Atlas (the URI in `.env`, the `oedf-dev` database), never a local MongoDB. Email goes through Brevo SMTP everywhere, local development included; never ask for its values. There are no automated tests; never add test files or test packages without asking.
-- **Forms:** one definition per office in `src/features/forms/definitions/` (CEO Office, Departments 01 to 04), each category with its own reference code; see architecture.md, "Forms and submissions".
+- **Forms:** one definition per office in `src/features/forms/definitions/` (CEO Office, Office of the President, Departments 01 to 04), each category with its own reference code; see architecture.md, "Forms and submissions".
 - **Done means:** `npm run check` and `npm run build` pass, Knip reports nothing, and every placeholder is listed in `docs/open-questions.md`. Conventional Commits, one branch per build phase.
 
 Details: [docs/architecture.md](docs/architecture.md) (layers, standards), [docs/design-system.md](docs/design-system.md) (tokens).

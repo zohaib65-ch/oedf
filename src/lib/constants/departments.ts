@@ -1,5 +1,5 @@
 import type { DEPARTMENT_CODES, MESSAGE_SUBJECTS } from "@/lib/constants/enums";
-import { APPLICATION_STATUS_PATH, APPLY_PATH } from "@/lib/constants/site";
+import { APPLICATION_STATUS_PATH, APPLY_PATH, PRESIDENT_OFFICE_PATH } from "@/lib/constants/site";
 
 type DepartmentCode = (typeof DEPARTMENT_CODES)[number];
 
@@ -13,10 +13,10 @@ interface DepartmentSeed {
 }
 
 /**
- * The foundation's five offices. Names are the client's (change request, December 2026); the
- * purposes and responsibilities are short drafts the client still has to confirm
- * (docs/open-questions.md, C25). Director names are data: they are set on the office records in the
- * portal (Settings, Offices), never here.
+ * The foundation's six offices. Names are the client's (change requests, December 2026); the
+ * purposes and responsibilities of the CEO Office and the departments are short drafts the client
+ * still has to confirm (docs/open-questions.md, C25). Director and President names are data: they
+ * are set on the office records in the portal (Settings, Offices), never here.
  */
 export const DEPARTMENTS: readonly DepartmentSeed[] = [
   {
@@ -84,14 +84,42 @@ export const DEPARTMENTS: readonly DepartmentSeed[] = [
     ],
     order: 5,
   },
+  {
+    code: "PRESIDENT_OFFICE",
+    slug: "office-of-the-president",
+    name: "Office of the President",
+    purpose:
+      "The Office of the President provides strategic leadership and supports the institutional growth, international engagement and sustainable development of OEDF.",
+    responsibilities: [
+      "Strategic Planning & Institutional Development",
+      "International Relations & Global Business Development",
+      "International Institutional Partnerships",
+      "Business Development & Revenue Supervision",
+    ],
+    order: 6,
+  },
 ];
 
 /**
- * The office part of a submission's reference number: OEDF-CEO-… for the CEO Office and
- * OEDF-D1-… to OEDF-D4-… for the departments.
+ * Whether an office has a page under /departments. The Office of the President has its own page
+ * (`PRESIDENT_OFFICE_PATH`) and is not one of the departments.
+ */
+export function hasDepartmentPage(code: DepartmentCode): boolean {
+  return code !== "PRESIDENT_OFFICE";
+}
+
+/** The public page of an office. */
+export function officePagePath(office: { code: DepartmentCode; slug: string }): string {
+  return hasDepartmentPage(office.code) ? `/departments/${office.slug}` : PRESIDENT_OFFICE_PATH;
+}
+
+/**
+ * The office part of a submission's reference number: OEDF-CEO-… for the CEO Office, OEDF-PRE-…
+ * for the Office of the President and OEDF-D1-… to OEDF-D4-… for the departments.
  */
 export const DEPARTMENT_REFERENCE_CODES = {
   CEO_OFFICE: "CEO",
+  PRESIDENT_OFFICE: "PRE",
   WORKFORCE_SCHOLARSHIP_ADMISSION: "D1",
   ENTERPRISE_JOB_CREATION: "D2",
   VOCATIONAL_TECHNICAL_TRAINING: "D3",
@@ -104,6 +132,7 @@ export const DEPARTMENT_REFERENCE_CODES = {
  */
 export const OFFICE_APPLY_KEYS = {
   CEO_OFFICE: "ceo-office",
+  PRESIDENT_OFFICE: "president-office",
   WORKFORCE_SCHOLARSHIP_ADMISSION: "department-01",
   ENTERPRISE_JOB_CREATION: "department-02",
   VOCATIONAL_TECHNICAL_TRAINING: "department-03",
@@ -129,6 +158,10 @@ export const DEPARTMENT_RELATED_PAGES: Record<
     { label: "News and events", href: "/news" },
     { label: "Frequently asked questions", href: "/faqs" },
     { label: "Governance", href: "/governance" },
+  ],
+  PRESIDENT_OFFICE: [
+    { label: "Office of the President", href: PRESIDENT_OFFICE_PATH },
+    { label: "Apply online", href: applyHref("PRESIDENT_OFFICE") },
   ],
   WORKFORCE_SCHOLARSHIP_ADMISSION: [
     { label: "Apply online", href: applyHref("WORKFORCE_SCHOLARSHIP_ADMISSION") },
@@ -161,5 +194,8 @@ export const SUBJECT_DEPARTMENT_CODE = {
 
 /** The title of the person who leads an office, shown beside their name. */
 export function officeHeadTitle(code: (typeof DEPARTMENT_CODES)[number]): string {
-  return code === "CEO_OFFICE" ? "Chief Executive Officer" : "Director";
+  if (code === "CEO_OFFICE") {
+    return "Chief Executive Officer";
+  }
+  return code === "PRESIDENT_OFFICE" ? "President" : "Director";
 }

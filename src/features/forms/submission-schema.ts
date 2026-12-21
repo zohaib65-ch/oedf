@@ -300,7 +300,11 @@ export function buildSubmissionSchema(
             (value) => definition.options.some((option) => option.value === value),
             "Choose how we can help you",
           )
-      : z.unknown().transform(() => undefined);
+      : // A form without categories (the President's Office) sends no choice at all.
+        z
+          .unknown()
+          .optional()
+          .transform(() => undefined);
 
   const schema = z
     .object({

@@ -1,11 +1,11 @@
 import { connection } from "next/server";
 
 import { DepartmentCard } from "@/components/site/department-card";
-import { getDepartments } from "@/server/services/department.service";
+import { getDepartmentPages } from "@/server/services/department.service";
 
 export async function DepartmentList() {
   await connection();
-  const departments = await getDepartments();
+  const departments = await getDepartmentPages();
 
   return (
     <>

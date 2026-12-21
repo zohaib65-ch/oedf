@@ -27,14 +27,14 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
 import { apiPost } from "@/lib/api/client";
-import { AWARD_PERIODS, type MEETING_TYPES } from "@/lib/constants/enums";
+import { AWARD_PERIODS, type DEPARTMENT_CODES, type MEETING_TYPES } from "@/lib/constants/enums";
+import { AWARD_PERIOD_LABELS, MEETING_TYPE_LABELS, toOptions } from "@/lib/constants/labels";
 import {
-  AWARD_PERIOD_LABELS,
-  MEETING_TYPE_LABELS,
-  SUBMISSION_STATUS_LABELS,
-  toOptions,
-} from "@/lib/constants/labels";
-import { statusActionLabel, type SubmissionStatus } from "@/lib/constants/submission-workflow";
+  meetingStatusOf,
+  statusActionLabel,
+  submissionStatusLabel,
+  type SubmissionStatus,
+} from "@/lib/constants/submission-workflow";
 import {
   submissionStatusChangeSchema,
   type SubmissionStatusChangeFormValues,
@@ -67,6 +67,10 @@ const EXPLANATION: Partial<Record<SubmissionStatus, string>> = {
   REJECTED: "The applicant sees the new status on the status page. Your reason stays internal.",
   WAITLISTED: "The applicant sees the new status on the status page.",
   COMPLETED: "The applicant sees the new status on the status page.",
+  APPROVED_FOR_DISCUSSION:
+    "The applicant is emailed the new status and sees it on the status page.",
+  ACCEPTED: "The applicant is emailed the new status and sees it on the status page.",
+  CLOSED: "The applicant is emailed that the inquiry is closed. You can reopen it later.",
   PUBLISHED:
     "Publishes the research on the Research page under its authors' names and adds it to Publications, where you can attach the final PDF.",
   ARCHIVED: "Archived submissions leave the list unless you filter for them.",
@@ -78,6 +82,8 @@ interface SubmissionStatusDialogProps {
   target: SubmissionStatus;
   /** A research submission (one that can be published): asking for documents reads "Request corrections". */
   isResearch: boolean;
+  /** The submission's office, which names the statuses (the Office of the President has its own). */
+  office: (typeof DEPARTMENT_CODES)[number] | undefined;
   /**
    * A meeting request: approving it asks for the agreed date, time and type, starting from the
    * applicant's preferred type ("" when none).
@@ -96,10 +102,13 @@ export function SubmissionStatusDialog({
   from,
   target,
   isResearch,
+  office,
   meeting,
   createsAward = false,
 }: SubmissionStatusDialogProps) {
-  const asksForMeeting = meeting !== undefined && target === "APPROVED";
+  const asksForMeeting =
+    target === meetingStatusOf(office) || (meeting !== undefined && target === "APPROVED");
+  const targetLabel = submissionStatusLabel(office, target);
   const asksForAward = createsAward && target === "APPROVED";
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -115,7 +124,7 @@ export function SubmissionStatusDialog({
       ...(asksForAward ? { award: EMPTY_AWARD } : {}),
     },
   });
-  const action = statusActionLabel(from, target, isResearch);
+  const action = statusActionLabel(from, target, isResearch, office);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     setFormError(undefined);
@@ -127,7 +136,7 @@ export function SubmissionStatusDialog({
         meetingType: asksForMeeting ? values.meetingType : undefined,
         award: asksForAward ? values.award : undefined,
       });
-      toast.success(`Submission moved to ${SUBMISSION_STATUS_LABELS[target].toLowerCase()}.`);
+      toast.success(`Submission moved to ${targetLabel.toLowerCase()}.`);
       setIsOpen(false);
       form.reset();
       router.refresh();
@@ -136,7 +145,7 @@ export function SubmissionStatusDialog({
     }
   });
 
-  const isClosing = target === "REJECTED" || target === "ARCHIVED";
+  const isClosing = target === "REJECTED" || target === "ARCHIVED" || target === "CLOSED";
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -146,7 +155,7 @@ export function SubmissionStatusDialog({
         <DialogHeader>
           <DialogTitle>{action}</DialogTitle>
           <DialogDescription>
-            Moves the submission to {SUBMISSION_STATUS_LABELS[target]}.{" "}
+            Moves the submission to {targetLabel}.{" "}
             {asksForMeeting
               ? "The applicant is emailed the agreed date, time and meeting type."
               : asksForAward

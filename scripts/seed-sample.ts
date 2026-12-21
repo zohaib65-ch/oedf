@@ -9,6 +9,8 @@ import {
   type SampleContent,
 } from "@/server/repositories/sample-content.repository";
 
+import { chooseDatabase } from "./database-target";
+
 // Development only: fills the public pages with clearly labelled sample content so the layout can be
 // reviewed. It never runs in production, and real content is entered in the portal.
 
@@ -187,6 +189,7 @@ function buildSample(authorId: string, authorName: string): SampleContent {
 }
 
 async function seedSample(): Promise<void> {
+  chooseDatabase();
   if (process.env.NODE_ENV === "production") {
     throw new Error("Sample content is for development only and is never added in production.");
   }

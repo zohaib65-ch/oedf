@@ -11,6 +11,8 @@ import { parseArgs } from "node:util";
 
 import { MongoClient } from "mongodb";
 
+import { chooseDatabase } from "../database-target";
+
 const OLD_TO_NEW_STATUSES = {
   NEW: "SUBMITTED",
   MORE_INFO_NEEDED: "DOCUMENTS_REQUIRED",
@@ -21,15 +23,17 @@ const OLD_TO_NEW_STATUSES = {
 const { values } = parseArgs({
   options: { database: { type: "string" }, confirm: { type: "boolean", default: false } },
 });
-const uri = process.env.MONGODB_URI;
-if (!uri || !values.database) {
-  throw new Error("Set MONGODB_URI and pass --database=<name>.");
+// These scripts always need the name typed out, even for a development database.
+if (!values.database) {
+  throw new Error("Pass --database=<name>.");
 }
+const database = chooseDatabase();
+const uri = process.env.MONGODB_URI ?? "";
 
 const client = await MongoClient.connect(uri);
 try {
-  const submissions = client.db(values.database).collection("submissions");
-  console.info(`Database ${values.database}:`);
+  const submissions = client.db(database).collection("submissions");
+  console.info(`Database ${database}:`);
   let changes = 0;
   for (const [oldStatus, newStatus] of Object.entries(OLD_TO_NEW_STATUSES)) {
     const current = await submissions.countDocuments({ status: oldStatus });

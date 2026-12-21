@@ -57,11 +57,16 @@ const REVIEW_STEP_ID = "review";
 const DECLARATION_LABEL = "Declaration";
 
 /**
- * A standard form with more than one section is shown one section per step, then a review. Any
- * other form (one section, or a unified form whose sections depend on the choice) is one page.
+ * A standard form with more than one section is shown one section per step, then a review, unless
+ * it is a single-page form. Any other form (one section, or a unified form whose sections depend on
+ * the choice) is one page.
  */
 function buildSteps(definition: FormDefinition, choice: string): Step[] {
-  if (definition.layout === "standard" && definition.sections.length > 1) {
+  if (
+    definition.layout === "standard" &&
+    definition.sections.length > 1 &&
+    definition.isSinglePage !== true
+  ) {
     return [
       ...definition.sections.map((section) => ({
         id: section.id,

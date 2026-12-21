@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Handshake,
   Inbox,
+  Landmark,
   LibraryBig,
   ListOrdered,
   Megaphone,
@@ -23,9 +24,14 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { DEPARTMENTS } from "@/lib/constants/departments";
+import { DEPARTMENTS, hasDepartmentPage } from "@/lib/constants/departments";
 import type { Permission } from "@/lib/constants/permissions";
-import { APPLICATION_STATUS_PATH, APPLY_PATH, DONATE_PATH } from "@/lib/constants/site";
+import {
+  APPLICATION_STATUS_PATH,
+  APPLY_PATH,
+  DONATE_PATH,
+  PRESIDENT_OFFICE_PATH,
+} from "@/lib/constants/site";
 
 export interface NavLink {
   label: string;
@@ -46,12 +52,22 @@ export const SITE_NAV: readonly NavItem[] = [
   {
     label: "Departments",
     href: "/departments",
-    children: DEPARTMENTS.map((department) => ({
-      label: department.name,
-      href: `/departments/${department.slug}`,
-      description: department.purpose,
-      icon: Building2,
-    })),
+    children: [
+      {
+        label: "Office of the President",
+        href: PRESIDENT_OFFICE_PATH,
+        description: "Strategic planning, international relations and business development.",
+        icon: Landmark,
+      },
+      ...DEPARTMENTS.filter((department) => hasDepartmentPage(department.code)).map(
+        (department) => ({
+          label: department.name,
+          href: `/departments/${department.slug}`,
+          description: department.purpose,
+          icon: Building2,
+        }),
+      ),
+    ],
   },
   { label: "Programs", href: "/programs" },
   {
@@ -86,6 +102,7 @@ export const FOOTER_NAV: readonly { title: string; links: readonly NavLink[] }[]
       { label: "Team", href: "/team" },
       { label: "Governance", href: "/governance" },
       { label: "Departments", href: "/departments" },
+      { label: "Office of the President", href: PRESIDENT_OFFICE_PATH },
       { label: "Programs", href: "/programs" },
       { label: "Institutions", href: "/institutions" },
       { label: "Research", href: "/research" },

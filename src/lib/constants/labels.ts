@@ -31,6 +31,7 @@ import type {
 const ROLE_LABELS = {
   SUPER_ADMIN: "Super Admin",
   CEO_OFFICE: "CEO Office",
+  PRESIDENT: "President",
   DIRECTOR: "Director",
   STAFF: "Staff",
 } satisfies Record<(typeof ROLES)[number], string>;
@@ -123,6 +124,10 @@ export const SUBMISSION_STATUS_LABELS = {
   COMPLETED: "Completed",
   PUBLISHED: "Published",
   ARCHIVED: "Archived",
+  APPROVED_FOR_DISCUSSION: "Approved for Discussion",
+  MEETING_SCHEDULED: "Meeting Scheduled",
+  ACCEPTED: "Accepted",
+  CLOSED: "Closed",
 } satisfies Record<(typeof SUBMISSION_STATUSES)[number], string>;
 
 /** The client's own words for the two meeting types. */

@@ -1,5 +1,4 @@
 import { FilterBar, FilterDate, FilterInput, FilterSelect } from "@/components/portal/list-filters";
-import { SUBMISSION_STATUS_LABELS, toOptions } from "@/lib/constants/labels";
 import type { ListSubmissionsQuery } from "@/lib/validations/submission";
 
 type Option = { value: string; label: string };
@@ -8,11 +7,18 @@ interface SubmissionsFilterProps {
   query: ListSubmissionsQuery;
   /** One per form, or per option of a unified form (student registration, scholarship, …). */
   categories: readonly Option[];
+  /** The statuses the listed office uses, in its own words (every office's when it is several). */
+  statuses: readonly Option[];
   /** Only for people who see every office; otherwise the list is already one office. */
   offices: readonly Option[] | null;
 }
 
-export function SubmissionsFilter({ query, categories, offices }: SubmissionsFilterProps) {
+export function SubmissionsFilter({
+  query,
+  categories,
+  statuses,
+  offices,
+}: SubmissionsFilterProps) {
   const resetKey = [query.q, query.category, query.status, query.office, query.from, query.to].join(
     "|",
   );
@@ -45,7 +51,7 @@ export function SubmissionsFilter({ query, categories, offices }: SubmissionsFil
         name="status"
         label="Status"
         value={query.status}
-        options={toOptions(SUBMISSION_STATUS_LABELS)}
+        options={statuses}
         allLabel="All but archived"
       />
       {offices ? (

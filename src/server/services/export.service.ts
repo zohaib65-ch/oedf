@@ -2,12 +2,9 @@ import "server-only";
 
 import { choiceLabel } from "@/features/forms/form-labels";
 import { findFormDefinition } from "@/features/forms/form-registry";
-import {
-  JOB_APPLICATION_STATUS_LABELS,
-  PLACEMENT_STATUS_LABELS,
-  SUBMISSION_STATUS_LABELS,
-} from "@/lib/constants/labels";
+import { JOB_APPLICATION_STATUS_LABELS, PLACEMENT_STATUS_LABELS } from "@/lib/constants/labels";
 import { hasPermission, type Permission } from "@/lib/constants/permissions";
+import { submissionStatusLabel } from "@/lib/constants/submission-workflow";
 import type { ListJobApplicationsQuery } from "@/lib/validations/job-application-review";
 import type { ListPlacementsQuery } from "@/lib/validations/placement";
 import type { ListSubmissionsQuery } from "@/lib/validations/submission";
@@ -102,7 +99,7 @@ export async function exportSubmissions(
           definition?.title ?? item.formKey,
           definition && item.choice ? choiceLabel(definition, item.choice) : null,
           officeNames.get(item.departmentId) ?? null,
-          SUBMISSION_STATUS_LABELS[item.status],
+          submissionStatusLabel(definition?.office, item.status),
           item.applicantName,
           dateTime(item.createdAt),
         ];
