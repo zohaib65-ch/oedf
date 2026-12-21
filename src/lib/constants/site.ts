@@ -8,3 +8,7 @@ export const SECP_REGISTRATION_NUMBER = "0361535";
 /** The public Apply page, which lists every office's forms, and the status lookup. */
 export const APPLY_PATH = "/apply";
 export const APPLICATION_STATUS_PATH = "/application-status";
+
+/** The donation form, and the page the payment gateway sends the donor back to. */
+export const DONATE_PATH = "/donate";
+export const DONATION_COMPLETE_PATH = "/donate/complete";

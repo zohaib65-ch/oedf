@@ -5,6 +5,7 @@ import { ContactMessageModel } from "@/server/db/models/contact-message.model";
 import { CounterModel } from "@/server/db/models/counter.model";
 import { DepartmentModel } from "@/server/db/models/department.model";
 import { DirectiveModel } from "@/server/db/models/directive.model";
+import { DonationModel } from "@/server/db/models/donation.model";
 import { FaqModel } from "@/server/db/models/faq.model";
 import { FileAssetModel } from "@/server/db/models/file-asset.model";
 import { InstitutionModel } from "@/server/db/models/institution.model";
@@ -28,6 +29,7 @@ export const ALL_MODELS = [
   CounterModel,
   DepartmentModel,
   DirectiveModel,
+  DonationModel,
   FaqModel,
   FileAssetModel,
   InstitutionModel,

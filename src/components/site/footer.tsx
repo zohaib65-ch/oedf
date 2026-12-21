@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { Logo } from "@/components/shared/logo";
 import { FooterContact } from "@/components/site/footer-contact";
+import { FooterDonate } from "@/components/site/footer-donate";
 import { FooterSocial } from "@/components/site/footer-social";
 import { FOOTER_NAV } from "@/lib/constants/navigation";
 import { SECP_REGISTRATION_NUMBER, SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants/site";
@@ -16,11 +17,12 @@ async function CopyrightYear() {
   return new Date().getFullYear();
 }
 
-/** The site footer: logo, mission, links, contact details and the registration number. */
+/** The site footer: the quick donation form, logo, mission, links, contact details and the registration number. */
 export function Footer() {
   return (
     <footer className="surface-dark border-t border-sidebar-border bg-navy pt-20 pb-8 text-gray-400">
       <Container>
+        <FooterDonate />
         <div className="grid gap-12 lg:grid-cols-7">
           <div className="space-y-6 lg:col-span-2">
             <Logo size="lg" isOnDark />

@@ -7,6 +7,8 @@ import type {
   CLARIFICATION_REASONS,
   CONTENT_STATUSES,
   DIRECTIVE_PRIORITIES,
+  DONATION_PURPOSES,
+  DONATION_STATUSES,
   EMPLOYMENT_TYPES,
   INSTITUTION_STATUSES,
   INSTITUTION_TYPES,
@@ -90,6 +92,21 @@ export const MESSAGE_STATUS_LABELS = {
   REPLIED: "Replied",
   ARCHIVED: "Archived",
 } satisfies Record<(typeof MESSAGE_STATUSES)[number], string>;
+
+export const DONATION_STATUS_LABELS = {
+  PENDING: "Pending",
+  PAID: "Paid",
+  FAILED: "Failed",
+  CANCELLED: "Cancelled",
+} satisfies Record<(typeof DONATION_STATUSES)[number], string>;
+
+export const DONATION_PURPOSE_LABELS = {
+  GENERAL: "Where it is needed most",
+  SCHOLARSHIPS: "Scholarships",
+  VOCATIONAL_TRAINING: "Vocational and technical training",
+  JOB_CREATION: "Enterprise and job creation",
+  RESEARCH_COUNSELLING: "Mental health, research and counselling",
+} satisfies Record<(typeof DONATION_PURPOSES)[number], string>;
 
 /** The roles as `{ value, label }` pairs, for selects and filters. */
 export const ROLE_OPTIONS = toOptions(ROLE_LABELS);

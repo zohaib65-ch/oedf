@@ -42,6 +42,7 @@ const PERMISSIONS = [
   "content:delete",
   "messages:read",
   "messages:manage",
+  "donations:read",
   "users:manage",
   "team:manage",
   "settings:read",
@@ -114,6 +115,7 @@ const CEO_OFFICE_PERMISSIONS = [
   "content:delete",
   "messages:read",
   "messages:manage",
+  "donations:read",
 ] as const satisfies readonly Permission[];
 
 /** What each role may do. The one place access is decided. */

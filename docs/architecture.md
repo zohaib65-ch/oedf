@@ -87,7 +87,7 @@ scripts/                      seed.ts, sync-indexes.ts, reset-for-launch.ts; mig
 src/
   app/                        (site)/ (layout, home, error), portal/(dashboard)/, api/auth/[...all], api/v1/health, not-found, global-error, layout, globals.css, icons
   components/                 ui/ (shadcn), shared/, site/ (header, footer, cards), portal/
-  features/                   one folder per public page group: home, about, team, governance, departments, programs, institutions, careers, research, news, faqs, contact, apply, application-status, legal; forms/ (the form engine and its definitions); submission-review/ (portal)
+  features/                   one folder per public page group: home, about, team, governance, departments, programs, institutions, careers, research, news, faqs, contact, apply, application-status, donate, legal; forms/ (the form engine and its definitions); submission-review/ (portal)
   content/                    typed draft copy (home, about, governance, legal, staff guide)
   hooks/                      use-mobile.ts (shadcn)
   lib/                        constants/ (enums, departments, site, navigation, labels, cache-tags), validations/ (list-params), seo, structured-data, og-image, format, query-string, auth-client
@@ -96,6 +96,7 @@ src/
     db/                       connection.ts, define-model.ts, models/ (one per collection, all-models.ts, shared.schema.ts)
     http/                     handler.ts, errors.ts, responses.ts
     lib/logger.ts
+    payments/                 ngenius.ts (the donation gateway, Network International N-Genius)
     repositories/  services/
   env.ts
 ```
@@ -196,6 +197,14 @@ The cookie is `Secure` in production, so over plain `http://localhost` use Chrom
 - **Team** (`team-management.service.ts`) is the Super Admin's only (`team:manage`, held by no other role): a Dialog form with an optional photo (`resolveImage`/`settleImage`), up/down ordering like FAQs (`PATCH /team-members/order` refuses a list that does not match), and the public `/team` page cached under the `team` tag (D53).
 - **Messages** are scoped like the dashboard: Super Admin and the CEO Office read every office's inbox, everyone else their own office's (`message-inbox.service.ts`, D45).
 - **CSV exports** (`export.service.ts`) reuse the list services with a larger page, so an export always matches what the list shows. `src/server/lib/csv.ts` writes UTF-8 with a byte-order mark and prefixes cells that start with `=`, `+`, `-`, `@` so a spreadsheet never runs them as formulas (D46).
+
+## Online donations
+
+- **Flow:** the donate page (`/donate`, `src/features/donate/`) and the footer's quick form (`footer-donate.tsx`, a plain GET form that opens `/donate?currency=…&amount=…` filled in) lead to `POST /api/v1/donations`. `donation.service.ts` saves the donation as Pending with a reference from the counter (`OEDF-DON-2026-000001`), asks the gateway for a payment order and returns N-Genius's payment page, where the browser goes next. N-Genius sends the donor back to `/donate/complete?reference=…` (`noindex`), which first reads the order's status from the N-Genius API, then shows only the status from our records, never what the return address says. The optional webhook `POST /api/v1/donations/notifications` triggers the same check. Paid sends the donor a receipt and the general email in Settings a notice.
+- **Gateway** (`src/server/payments/`): `ngenius.ts` is the only file that knows Network International's N-Genius: it trades the API key for a short-lived access token, creates a `PURCHASE` order on the outlet (amount in minor units, our reference as `merchantOrderReference`) and reads an order's payment state. Nothing the browser or a webhook sends is trusted; the result is always read back from the API with our key. Until the three `NGENIUS_*` variables are set the donate page says donations open soon and the API answers 503.
+- **Status:** Pending, then Paid, Failed or Cancelled, set only by the gateway (staff cannot change it). Each change is one conditional update, so a result checked twice is recorded and emailed once. Paid is accepted from Failed or Cancelled too (the money arrived even if our call timed out), but only when the amount and currency match the donation; a mismatch is logged by reference only and left for staff.
+- **Data:** `donations` keeps `amount` in whole units of `currency` (AED or USD), not `…Pkr`: the gateway charges in those currencies (G3). No card or bank details ever reach the app. The portal list (`/portal/donations`, `donations:read`: Super Admin and the CEO Office) is read only and adds up paid donations per currency.
+- **Headers:** nothing changes. The donor leaves the site for N-Genius's page as a normal navigation, so no frame, script or `connect-src` source is added, and `payment=()` in the Permissions-Policy still applies to our own pages.
 
 ## Search engines (SEO)
 
