@@ -41,7 +41,7 @@ export function FooterDonate() {
         aria-label="Quick donation"
         className="flex flex-col gap-4 sm:flex-row sm:items-end"
       >
-        <div className="space-y-2">
+        <div className="relative flex flex-col gap-2">
           <Label htmlFor="footer-donation-currency" className="text-white">
             Currency
           </Label>
@@ -58,7 +58,7 @@ export function FooterDonate() {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="relative flex flex-col gap-2">
           <Label htmlFor="footer-donation-amount" className="text-white">
             Amount
           </Label>
