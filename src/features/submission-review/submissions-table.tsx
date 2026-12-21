@@ -9,7 +9,6 @@ import {
 } from "@/components/portal/data-table";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { TruncatedText } from "@/components/portal/truncated-text";
-import { SUBMISSION_STATUS_LABELS } from "@/lib/constants/labels";
 import { submissionStatusTone } from "@/lib/constants/submission-workflow";
 import { formatDateTime } from "@/lib/format";
 import type { SubmissionListItem } from "@/server/repositories/submission.repository";
@@ -20,6 +19,8 @@ interface SubmissionsTableProps {
   /** Form titles by key, and each row's option label by submission id (unified forms only). */
   formTitles: Readonly<Record<string, string>>;
   choiceLabels: Readonly<Record<string, string>>;
+  /** Each row's status in its office's words, by submission id. */
+  statusLabels: Readonly<Record<string, string>>;
   /** Office names by id, shown only to people who see every office. */
   officeNames: Readonly<Record<string, string>> | null;
 }
@@ -29,6 +30,7 @@ export function SubmissionsTable({
   sorting,
   formTitles,
   choiceLabels,
+  statusLabels,
   officeNames,
 }: SubmissionsTableProps) {
   const columns: DataTableColumn<SubmissionListItem>[] = [
@@ -84,7 +86,7 @@ export function SubmissionsTable({
       sortKey: "status",
       cell: (submission) => (
         <StatusBadge
-          label={SUBMISSION_STATUS_LABELS[submission.status]}
+          label={statusLabels[submission.id] ?? submission.status}
           tone={submissionStatusTone(submission.status)}
         />
       ),

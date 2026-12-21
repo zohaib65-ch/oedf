@@ -369,7 +369,8 @@ export async function submitForm(
     id: newId(),
     fieldKey: uploads[index]?.field.key ?? "",
   }));
-  const prefix = `${DEPARTMENT_REFERENCE_CODES[definition.office]}-${settings.code}`;
+  const officeCode = DEPARTMENT_REFERENCE_CODES[definition.office];
+  const prefix = definition.isOfficeOnlyReference ? officeCode : `${officeCode}-${settings.code}`;
   const year = new Date().getUTCFullYear();
 
   const referenceNumber = await withTransaction(async (session) => {
@@ -449,7 +450,8 @@ async function findOwnSubmission({ referenceNumber, email }: StatusLookupInput) 
 async function toPublicStatus(
   submission: Awaited<ReturnType<typeof findOwnSubmission>>,
 ): Promise<PublicSubmissionStatus> {
-  const { label, nextStep } = publicSubmissionStatus(submission.status);
+  const definition = findFormDefinition(submission.formKey);
+  const { label, nextStep } = publicSubmissionStatus(definition?.office, submission.status);
   const limits = await getUploadLimits();
   return {
     status: submission.status,
@@ -457,7 +459,7 @@ async function toPublicStatus(
     uploadMaxBytes: limits.form,
     label,
     nextStep,
-    formTitle: findFormDefinition(submission.formKey)?.title ?? "Submission",
+    formTitle: definition?.title ?? "Submission",
     message: submission.infoRequest,
   };
 }

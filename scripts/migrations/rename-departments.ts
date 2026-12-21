@@ -13,6 +13,8 @@ import { MongoClient } from "mongodb";
 
 import { DEPARTMENTS } from "@/lib/constants/departments";
 
+import { chooseDatabase } from "../database-target";
+
 /** The old codes, in the same order as the new ones: each department keeps its place. */
 const OLD_TO_NEW_CODES = {
   CEO_OFFICE: "CEO_OFFICE",
@@ -30,15 +32,17 @@ interface DepartmentDocument {
 const { values } = parseArgs({
   options: { database: { type: "string" }, confirm: { type: "boolean", default: false } },
 });
-const uri = process.env.MONGODB_URI;
-if (!uri || !values.database) {
-  throw new Error("Set MONGODB_URI and pass --database=<name>.");
+// These scripts always need the name typed out, even for a development database.
+if (!values.database) {
+  throw new Error("Pass --database=<name>.");
 }
+const database = chooseDatabase();
+const uri = process.env.MONGODB_URI ?? "";
 
 const client = await MongoClient.connect(uri);
 try {
-  const departments = client.db(values.database).collection<DepartmentDocument>("departments");
-  console.info(`Database ${values.database}:`);
+  const departments = client.db(database).collection<DepartmentDocument>("departments");
+  console.info(`Database ${database}:`);
   let changes = 0;
   for (const [oldCode, newCode] of Object.entries(OLD_TO_NEW_CODES)) {
     const seed = DEPARTMENTS.find((department) => department.code === newCode);

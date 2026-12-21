@@ -28,7 +28,7 @@ export const submissionFormKeySchema = z.object({
   formKey: z.string().regex(FORM_KEY_PATTERN, "This form could not be found"),
 });
 
-const REFERENCE_PATTERN = /^OEDF-(CEO|D[1-4])-[A-Z]{2,6}-\d{4}-\d{6}$/;
+const REFERENCE_PATTERN = /^OEDF-(?:(?:CEO|D[1-4])-[A-Z]{2,6}|PRE)-\d{4}-\d{6}$/;
 export const REFERENCE_EXAMPLE = "OEDF-D1-STU-2026-000001";
 
 export const statusLookupSchema = z.object({

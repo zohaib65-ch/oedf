@@ -3,11 +3,13 @@
  * Values are stored as strings.
  */
 
-export const ROLES = ["SUPER_ADMIN", "CEO_OFFICE", "DIRECTOR", "STAFF"] as const;
+/** `PRESIDENT` heads the Office of the President and belongs only to that office. */
+export const ROLES = ["SUPER_ADMIN", "CEO_OFFICE", "PRESIDENT", "DIRECTOR", "STAFF"] as const;
 
-/** The CEO Office and the four departments, in display order. */
+/** The CEO Office, the Office of the President and the four departments, in display order. */
 export const DEPARTMENT_CODES = [
   "CEO_OFFICE",
+  "PRESIDENT_OFFICE",
   "WORKFORCE_SCHOLARSHIP_ADMISSION",
   "ENTERPRISE_JOB_CREATION",
   "VOCATIONAL_TECHNICAL_TRAINING",
@@ -16,7 +18,8 @@ export const DEPARTMENT_CODES = [
 
 /**
  * Where a form submission stands, in the client's words for every office. Published is used only by
- * forms that allow it (Department 04 research); Archived takes a submission out of the list.
+ * forms that allow it (Department 04 research); Archived takes a submission out of the list. The
+ * last four belong to the Office of the President's own list (`submission-workflow.ts`).
  */
 export const SUBMISSION_STATUSES = [
   "SUBMITTED",
@@ -29,6 +32,10 @@ export const SUBMISSION_STATUSES = [
   "COMPLETED",
   "PUBLISHED",
   "ARCHIVED",
+  "APPROVED_FOR_DISCUSSION",
+  "MEETING_SCHEDULED",
+  "ACCEPTED",
+  "CLOSED",
 ] as const;
 
 /**

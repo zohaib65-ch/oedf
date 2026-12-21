@@ -16,11 +16,12 @@ import { PasswordLinkEmail } from "@/server/email/templates/password-link-email"
 import { createAuditEntry } from "@/server/repositories/audit-log.repository";
 import { getClientIp, getClientIpHeaders } from "@/server/security/client-ip";
 
-// The four staff roles from src/lib/constants/enums.ts. Only Super Admin gets the plugin's admin rights.
+// The staff roles from src/lib/constants/enums.ts. Only Super Admin gets the plugin's admin rights.
 const accessControl = createAccessControl(defaultStatements);
 const STAFF_ROLES = {
   SUPER_ADMIN: accessControl.newRole(adminAc.statements),
   CEO_OFFICE: accessControl.newRole(userAc.statements),
+  PRESIDENT: accessControl.newRole(userAc.statements),
   DIRECTOR: accessControl.newRole(userAc.statements),
   STAFF: accessControl.newRole(userAc.statements),
 } satisfies Record<(typeof ROLES)[number], unknown>;

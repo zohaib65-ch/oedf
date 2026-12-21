@@ -5,6 +5,7 @@ import { Container } from "@/components/shared/container";
 import { CtaButton } from "@/components/shared/cta-button";
 import { PageHero } from "@/components/shared/page-hero";
 import { Section } from "@/components/shared/section";
+import { DonationAccounts } from "@/features/donate/donation-accounts";
 import { DonationForm } from "@/features/donate/donation-form";
 import { DONATE_PATH } from "@/lib/constants/site";
 import { pageMetadata } from "@/lib/seo";
@@ -22,16 +23,19 @@ const REASONS = [
   {
     icon: HandHeartIcon,
     title: "Choose where it goes",
+    onlineOnly: false,
     text: "Give where it is needed most, or to one of our offices' programs.",
   },
   {
     icon: LockIcon,
     title: "Secure payment",
+    onlineOnly: true,
     text: "You pay on Network International's secure payment page. We never see or store your card details.",
   },
   {
     icon: ReceiptTextIcon,
     title: "Receipt by email",
+    onlineOnly: true,
     text: "Once the payment is confirmed, we email you a receipt with your donation reference.",
   },
 ] as const;
@@ -50,7 +54,7 @@ export default async function DonatePage({ searchParams }: PageProps<"/donate">)
       <Section tone="warm">
         <Container className="grid items-start gap-8 lg:grid-cols-5">
           <div className="space-y-6 lg:col-span-2">
-            {REASONS.map((reason) => (
+            {REASONS.filter((reason) => isOpen || !reason.onlineOnly).map((reason) => (
               <div key={reason.title} className="flex gap-4">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy text-gold">
                   <reason.icon className="size-6" aria-hidden="true" />
@@ -76,9 +80,10 @@ export default async function DonatePage({ searchParams }: PageProps<"/donate">)
             ) : (
               <div className="mt-2 space-y-6">
                 <p className="text-muted-foreground">
-                  Online donations open soon. Until then, please contact us and we will tell you how
-                  to give.
+                  Online card payment opens soon. Until then, please send your donation to one of
+                  these accounts, then contact us with the details so we can confirm it.
                 </p>
+                <DonationAccounts />
                 <CtaButton href="/contact">Contact us</CtaButton>
               </div>
             )}

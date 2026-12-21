@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 
+import { PRESIDENT_OFFICE_PATH } from "@/lib/constants/site";
 import { absoluteUrl } from "@/lib/seo";
 import { getSitemapRecords } from "@/server/services/sitemap.service";
 
@@ -12,6 +13,7 @@ const STATIC_PATHS = [
   "/team",
   "/governance",
   "/departments",
+  PRESIDENT_OFFICE_PATH,
   "/programs",
   "/institutions",
   "/apply",

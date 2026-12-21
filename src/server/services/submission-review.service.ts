@@ -11,13 +11,14 @@ import { describeAnswer } from "@/features/forms/form-labels";
 import { choiceLabel } from "@/features/forms/form-labels";
 import { findFormDefinition } from "@/features/forms/form-registry";
 import { RECOMMENDATION_KINDS } from "@/lib/constants/enums";
-import {
-  MEETING_TYPE_LABELS,
-  SUBMISSION_NOTE_KIND_LABELS,
-  SUBMISSION_STATUS_LABELS,
-} from "@/lib/constants/labels";
+import { MEETING_TYPE_LABELS, SUBMISSION_NOTE_KIND_LABELS } from "@/lib/constants/labels";
 import { hasPermission } from "@/lib/constants/permissions";
-import { SUBMISSION_TRANSITIONS, type SubmissionStatus } from "@/lib/constants/submission-workflow";
+import {
+  meetingStatusOf,
+  submissionStatusLabel,
+  submissionTransitions,
+  type SubmissionStatus,
+} from "@/lib/constants/submission-workflow";
 import { formatDateTime } from "@/lib/format";
 import { parseSort } from "@/lib/validations/common";
 import type {
@@ -134,9 +135,10 @@ function assertMoveAllowed(
   definition: FormDefinition | undefined,
   input: SubmissionStatusChangeInput,
 ): void {
-  const from = SUBMISSION_STATUS_LABELS[submission.status].toLowerCase();
-  const to = SUBMISSION_STATUS_LABELS[input.status].toLowerCase();
-  if (!SUBMISSION_TRANSITIONS[submission.status].includes(input.status)) {
+  const office = definition?.office;
+  const from = submissionStatusLabel(office, submission.status).toLowerCase();
+  const to = submissionStatusLabel(office, input.status).toLowerCase();
+  if (!submissionTransitions(office, submission.status).includes(input.status)) {
     throw new AppError("CONFLICT", `A submission that is ${from} cannot move to ${to}.`);
   }
   if (!allowedSubmissionMoves(staff, submission, definition).includes(input.status)) {
@@ -156,7 +158,7 @@ async function emailInfoRequest(
   const office = await findDepartmentContactById(submission.departmentId);
   await sendEmail({
     to: submission.applicant.email,
-    subject: `Documents required (${submission.referenceNumber})`,
+    subject: `${submissionStatusLabel(definition?.office, "DOCUMENTS_REQUIRED")} (${submission.referenceNumber})`,
     ...(office?.notificationEmail ? { replyTo: office.notificationEmail } : {}),
     template: MoreInformationEmail({
       applicantName: submission.applicant.name,
@@ -255,19 +257,24 @@ function readMeeting(input: SubmissionStatusChangeInput) {
 async function emailMeeting(
   submission: SubmissionDetail,
   meeting: ReturnType<typeof readMeeting>,
+  isScheduled: boolean,
 ): Promise<void> {
   if (!submission.applicant.email) {
     return;
   }
   const office = await findDepartmentContactById(submission.departmentId);
+  const subject = isScheduled
+    ? "A meeting has been scheduled"
+    : "Your meeting request was approved";
   await sendEmail({
     to: submission.applicant.email,
-    subject: `Your meeting request was approved (${submission.referenceNumber})`,
+    subject: `${subject} (${submission.referenceNumber})`,
     ...(office?.notificationEmail ? { replyTo: office.notificationEmail } : {}),
     template: MeetingConfirmedEmail({
       applicantName: submission.applicant.name,
       officeName: office?.name ?? "The office",
       referenceNumber: submission.referenceNumber,
+      heading: subject,
       when: formatDateTime(meeting.at.toISOString()),
       meetingType: MEETING_TYPE_LABELS[meeting.type],
     }),
@@ -280,6 +287,7 @@ async function emailMeeting(
  */
 async function emailStatusUpdate(
   submission: SubmissionDetail,
+  definition: FormDefinition | undefined,
   status: SubmissionStatus,
 ): Promise<void> {
   const emailStatus = STATUS_UPDATE_EMAIL_STATUSES.find((candidate) => candidate === status);
@@ -289,13 +297,14 @@ async function emailStatusUpdate(
   const office = await findDepartmentContactById(submission.departmentId);
   await sendEmail({
     to: submission.applicant.email,
-    subject: statusUpdateSubject(emailStatus, submission.referenceNumber),
+    subject: statusUpdateSubject(emailStatus, submission.referenceNumber, definition?.office),
     ...(office?.notificationEmail ? { replyTo: office.notificationEmail } : {}),
     template: StatusUpdateEmail({
       applicantName: submission.applicant.name,
       officeName: office?.name ?? "The office",
       referenceNumber: submission.referenceNumber,
       status: emailStatus,
+      office: definition?.office,
     }),
   });
 }
@@ -378,7 +387,12 @@ export async function changeSubmissionStatus(
   const settings = definition
     ? settingsForChoice(definition, submission.choice ?? undefined)
     : undefined;
-  const meeting = input.status === "APPROVED" && settings?.meeting ? readMeeting(input) : undefined;
+  // A meeting request's approval, or the office's own Meeting Scheduled, records the agreed meeting.
+  const isScheduled = input.status === meetingStatusOf(definition?.office);
+  const meeting =
+    isScheduled || (input.status === "APPROVED" && settings?.meeting)
+      ? readMeeting(input)
+      : undefined;
 
   const change = {
     from: submission.status,
@@ -433,9 +447,9 @@ export async function changeSubmissionStatus(
     await emailInfoRequest(submission, definition, input.message);
   }
   if (meeting) {
-    await emailMeeting(submission, meeting);
+    await emailMeeting(submission, meeting, isScheduled);
   } else {
-    await emailStatusUpdate(submission, input.status);
+    await emailStatusUpdate(submission, definition, input.status);
   }
   return getSubmissionDetail(staff, id);
 }
@@ -490,8 +504,8 @@ export async function addSubmissionNote(
   if (!canReviewSubmission(staff, submission)) {
     throw new AppError("FORBIDDEN", "You do not have permission to add notes to this submission.");
   }
-  if (submission.status === "ARCHIVED") {
-    throw new AppError("CONFLICT", "Restore this submission before adding a note.");
+  if (submission.status === "ARCHIVED" || submission.status === "CLOSED") {
+    throw new AppError("CONFLICT", "Restore or reopen this submission before adding a note.");
   }
   assertNoteKindAllowed(staff, submission, note.kind);
   if (!(await addSubmissionNoteRecord(id, { id: staff.id, name: staff.name }, note))) {

@@ -403,7 +403,7 @@ export interface SubmissionStatusChange {
   infoRequest?: string | undefined;
   /** Only when publishing: the Publication made from the submission. */
   publicationId?: string | undefined;
-  /** Only when accepting a meeting request: the agreed meeting. */
+  /** Only when a meeting is agreed (a meeting request approved, or Meeting Scheduled). */
   meeting?: { at: Date; type: MeetingType } | undefined;
 }
 

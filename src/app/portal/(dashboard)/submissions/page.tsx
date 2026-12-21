@@ -16,6 +16,7 @@ import {
 import { SubmissionsFilter } from "@/features/submission-review/submissions-filter";
 import { SubmissionsTable } from "@/features/submission-review/submissions-table";
 import { hasPermission } from "@/lib/constants/permissions";
+import { officeStatuses, submissionStatusLabel } from "@/lib/constants/submission-workflow";
 import { buildHref } from "@/lib/query-string";
 import { listSubmissionsQuerySchema } from "@/lib/validations/submission";
 import { checkPagePermission } from "@/server/auth/session";
@@ -47,12 +48,22 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/port
     ? Object.fromEntries(offices.map((office) => [office.id, office.name]))
     : null;
   const choiceLabels: Record<string, string> = {};
+  const statusLabels: Record<string, string> = {};
   for (const item of items) {
     const definition = findFormDefinition(item.formKey);
     if (definition && item.choice) {
       choiceLabels[item.id] = choiceLabel(definition, item.choice);
     }
+    statusLabels[item.id] = submissionStatusLabel(definition?.office, item.status);
   }
+  // The status filter speaks the office's own words when the list is one office's.
+  const listedOffice = seesEveryOffice
+    ? offices.find((office) => office.id === query.office)?.code
+    : ownOffice?.code;
+  const statusOptions = officeStatuses(listedOffice).map((status) => ({
+    value: status,
+    label: submissionStatusLabel(listedOffice, status),
+  }));
   const params = {
     q: query.q,
     category: query.category,
@@ -82,6 +93,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/port
       <SubmissionsFilter
         query={query}
         categories={listCategoryFilters(forms)}
+        statuses={statusOptions}
         offices={
           seesEveryOffice
             ? offices.map((office) => ({ value: office.id, label: office.name }))
@@ -103,6 +115,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/port
           sorting={{ basePath: BASE_PATH, sort: query.sort, params }}
           formTitles={Object.fromEntries(listAllForms().map((form) => [form.key, form.title]))}
           choiceLabels={choiceLabels}
+          statusLabels={statusLabels}
           officeNames={officeNames}
         />
       )}

@@ -118,10 +118,17 @@ const CEO_OFFICE_PERMISSIONS = [
   "donations:read",
 ] as const satisfies readonly Permission[];
 
+/**
+ * The President leads the Office of the President as its Director does an office: they decide on
+ * its submissions. Modules owned by another office stay closed to them (`OWNING_OFFICE`).
+ */
+const PRESIDENT_PERMISSIONS = DIRECTOR_PERMISSIONS;
+
 /** What each role may do. The one place access is decided. */
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
   CEO_OFFICE: CEO_OFFICE_PERMISSIONS,
+  PRESIDENT: PRESIDENT_PERMISSIONS,
   DIRECTOR: DIRECTOR_PERMISSIONS,
   STAFF: STAFF_PERMISSIONS,
 };
@@ -144,6 +151,9 @@ const OWNING_OFFICE: Partial<Record<string, DepartmentCode>> = {
 };
 
 const OFFICE_FREE_ROLES: ReadonlySet<Role> = new Set(["SUPER_ADMIN", "CEO_OFFICE"]);
+
+/** The only office a President account can belong to. */
+export const PRESIDENT_OFFICE: DepartmentCode = "PRESIDENT_OFFICE";
 
 /** Only the research department (Department 04) issues directives. */
 export const DIRECTIVE_OFFICE: DepartmentCode = "MENTAL_HEALTH_RESEARCH_COUNSELLING";

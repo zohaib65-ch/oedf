@@ -5,12 +5,12 @@ import { CtaButton } from "@/components/shared/cta-button";
 import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { DepartmentCard } from "@/components/site/department-card";
-import { getDepartments } from "@/server/services/department.service";
+import { getDepartmentPages } from "@/server/services/department.service";
 
 /** The four departments (the Chief Executive Office leads them and has its own page). */
 export async function DepartmentsSection() {
   await connection();
-  const departments = (await getDepartments()).filter(
+  const departments = (await getDepartmentPages()).filter(
     (department) => department.code !== "CEO_OFFICE",
   );
   if (departments.length === 0) {

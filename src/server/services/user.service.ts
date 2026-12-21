@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PRESIDENT_OFFICE } from "@/lib/constants/permissions";
 import { parseSort } from "@/lib/validations/common";
 import type { CreateUserInput, ListUsersQuery, UpdateUserInput } from "@/lib/validations/user";
 import type { StaffContext } from "@/server/auth/api-session";
@@ -35,10 +36,19 @@ export async function getUsers(
   });
 }
 
-async function requireDepartment(departmentId: string): Promise<void> {
-  if (!(await findDepartmentCodeById(departmentId))) {
+const PRESIDENT_OFFICE_ONLY = "A President account belongs to the Office of the President";
+
+/** The office must exist, and a President account belongs to the Office of the President only. */
+async function requireDepartment(departmentId: string, role: UserRecord["role"]): Promise<void> {
+  const code = await findDepartmentCodeById(departmentId);
+  if (!code) {
     throw new AppError("VALIDATION_ERROR", "Choose a valid office.", {
       fieldErrors: { departmentId: ["Choose a valid office"] },
+    });
+  }
+  if (role === "PRESIDENT" && code !== PRESIDENT_OFFICE) {
+    throw new AppError("VALIDATION_ERROR", `${PRESIDENT_OFFICE_ONLY}.`, {
+      fieldErrors: { departmentId: [PRESIDENT_OFFICE_ONLY] },
     });
   }
 }
@@ -53,7 +63,7 @@ async function requireUser(id: string): Promise<UserRecord> {
 
 /** Creates the account and emails an invitation to set a password. */
 export async function createUser(staff: StaffContext, input: CreateUserInput): Promise<UserRecord> {
-  await requireDepartment(input.departmentId);
+  await requireDepartment(input.departmentId, input.role);
   if (await findUserIdByEmail(input.email)) {
     throw new AppError("CONFLICT", "An account with this email already exists.", {
       fieldErrors: { email: ["An account with this email already exists"] },
@@ -111,8 +121,9 @@ export async function updateUser(
   input: UpdateUserInput,
 ): Promise<UserRecord> {
   const target = await requireUser(id);
-  if (input.departmentId !== undefined) {
-    await requireDepartment(input.departmentId);
+  const departmentId = input.departmentId ?? target.departmentId;
+  if (input.departmentId !== undefined || input.role === "PRESIDENT") {
+    await requireDepartment(departmentId ?? "", input.role ?? target.role);
   }
   await guardAgainstLockout(staff, target, input);
 

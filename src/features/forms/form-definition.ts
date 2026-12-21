@@ -281,6 +281,11 @@ interface FormDefinitionBase extends OptionSettings {
   key: string;
   /** The form's part of the reference number, 2 to 6 capital letters, for example `STU`. */
   code: string;
+  /**
+   * The reference number names only the office, without the form's code: OEDF-PRE-2026-000001. For
+   * an office with one form; the registry refuses it on an office with more.
+   */
+  isOfficeOnlyReference?: boolean;
   office: (typeof DEPARTMENT_CODES)[number];
   title: string;
   /** One or two sentences for the Apply page and the top of the form. */
@@ -288,10 +293,14 @@ interface FormDefinitionBase extends OptionSettings {
   submitLabel: string;
 }
 
-/** A form on its own page: one section, or several shown one step at a time with a review. */
+/**
+ * A form on its own page: one section, or several shown one step at a time with a review, unless
+ * `isSinglePage` shows them all on one page.
+ */
 interface StandardFormDefinition extends FormDefinitionBase {
   layout: "standard";
   sections: readonly FormSection[];
+  isSinglePage?: boolean;
 }
 
 /**

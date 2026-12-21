@@ -12,6 +12,7 @@ import {
   POLICY_DRAFT_NOTICE,
 } from "@/content/governance";
 import { CertificateCard } from "@/features/governance/certificate-card";
+import { officeHeadTitle, officePagePath } from "@/lib/constants/departments";
 import { SECP_REGISTRATION_NUMBER } from "@/lib/constants/site";
 import { getDepartments } from "@/server/services/department.service";
 
@@ -37,12 +38,13 @@ export async function GovernanceContent() {
                 className="rounded-xl border border-border bg-white p-6 shadow-card"
               >
                 <h3 className="text-lg font-bold text-foreground">
-                  <Link href={`/departments/${department.slug}`} className="hover:underline">
+                  <Link href={officePagePath(department)} className="hover:underline">
                     {department.name}
                   </Link>
                 </h3>
                 <p className="mt-2 text-muted-foreground">
-                  Director: {department.directorName || DIRECTOR_PLACEHOLDER}
+                  {officeHeadTitle(department.code)}:{" "}
+                  {department.directorName || DIRECTOR_PLACEHOLDER}
                 </p>
               </li>
             ))}

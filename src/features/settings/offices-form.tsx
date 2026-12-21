@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FieldGroup } from "@/components/ui/field";
 import { useUpdateDepartment } from "@/features/settings/hooks/use-settings-mutations";
 import { applyApiErrors } from "@/lib/api/apply-api-errors";
+import { officeHeadTitle } from "@/lib/constants/departments";
 import { departmentFieldsSchema, type DepartmentFields } from "@/lib/validations/settings";
 import type { StaffDepartmentRecord } from "@/server/repositories/department.repository";
 
@@ -19,6 +20,7 @@ const KNOWN_FIELDS: ReadonlySet<string> = new Set(["directorName", "notification
 function OfficeForm({ office }: { office: StaffDepartmentRecord }) {
   const [formError, setFormError] = useState<string | undefined>();
   const save = useUpdateDepartment();
+  const headTitle = officeHeadTitle(office.code);
   const form = useForm<DepartmentFields>({
     resolver: zodResolver(departmentFieldsSchema),
     defaultValues: {
@@ -53,8 +55,8 @@ function OfficeForm({ office }: { office: StaffDepartmentRecord }) {
         <TextField
           control={form.control}
           name="directorName"
-          label="Director's name"
-          placeholder="Full name of the director"
+          label={`${headTitle}'s name`}
+          placeholder={`Full name of the ${headTitle.toLowerCase()}`}
         />
         <TextField
           control={form.control}
@@ -62,7 +64,7 @@ function OfficeForm({ office }: { office: StaffDepartmentRecord }) {
           label="Notification email"
           placeholder="office@example.com"
           type="email"
-          description="Contact messages for this office are sent here."
+          description="New submissions and contact messages for this office are sent here."
         />
       </FieldGroup>
       <SaveButton isPending={form.formState.isSubmitting} variant="outline">

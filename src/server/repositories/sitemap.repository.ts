@@ -28,7 +28,8 @@ export async function listSitemapRecords(): Promise<SitemapRecords> {
   await connectDb();
   const fields = { slug: 1, updatedAt: 1 } as const;
   const [departments, programs, institutions, vacancies, publications, news] = await Promise.all([
-    DepartmentModel.find({}, fields).lean(),
+    // The Office of the President has its own page, listed with the static ones.
+    DepartmentModel.find({ code: mongoose.trusted({ $ne: "PRESIDENT_OFFICE" }) }, fields).lean(),
     ProgramModel.find({ status: "PUBLISHED" }, fields).lean(),
     InstitutionModel.find({ status: "ACTIVE", isPublic: true }, fields).lean(),
     VacancyModel.find(

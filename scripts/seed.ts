@@ -17,6 +17,7 @@ import {
 import { seedListItems } from "@/server/repositories/list-item.repository";
 import { ensureSiteSettings } from "@/server/repositories/site-settings.repository";
 
+import { chooseDatabase } from "./database-target";
 import { ask } from "./prompt";
 
 // Better Auth creates its own indexes in the background and gives no way to wait for them. Closing the
@@ -51,7 +52,11 @@ const credentialsSchema = z.object({
  */
 async function readCredentials(): Promise<z.infer<typeof credentialsSchema>> {
   const { values } = parseArgs({
-    options: { email: { type: "string" }, password: { type: "string" } },
+    options: {
+      database: { type: "string" },
+      email: { type: "string" },
+      password: { type: "string" },
+    },
   });
   const hasFlags = values.email !== undefined && values.password !== undefined;
   if (!hasFlags && !process.stdin.isTTY) {
@@ -95,6 +100,7 @@ async function ensureSuperAdmin(): Promise<boolean> {
 }
 
 async function seed(): Promise<void> {
+  chooseDatabase();
   await connectDb();
   const departmentsCreated = await ensureDepartments(DEPARTMENTS);
   const settingsCreated = await ensureSiteSettings(DEFAULT_SETTINGS);
